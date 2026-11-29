@@ -1,0 +1,2330 @@
+{
+  "$schema": "https://emdashcms.com/seed.schema.json",
+  "version": "1",
+  "meta": {
+    "name": "Jobb",
+    "description": "Lediga tjänster som personlig assistent åt Johnie Hjelm",
+    "author": "Johnie Hjelm"
+  },
+  "settings": {
+    "title": "Jobb",
+    "tagline": "Jobba med mig, Johnie, som min personliga assistent",
+    "timezone": "Europe/Stockholm"
+  },
+  "collections": [
+    {
+      "slug": "tjanster",
+      "label": "Tjänster",
+      "labelSingular": "Tjänst",
+      "urlPattern": "/tjanster/{slug}",
+      "supports": ["drafts", "revisions", "preview", "seo"],
+      "fields": [
+        {
+          "slug": "title",
+          "label": "Rubrik",
+          "type": "string",
+          "required": true,
+          "searchable": true
+        },
+        {
+          "slug": "excerpt",
+          "label": "Sammanfattning",
+          "type": "text"
+        },
+        {
+          "slug": "job_status",
+          "label": "Status",
+          "type": "select",
+          "required": true,
+          "defaultValue": "öppen",
+          "validation": {
+            "options": ["öppen", "pausad", "tillsatt"]
+          }
+        },
+        {
+          "slug": "featured_image",
+          "label": "Bild",
+          "type": "image"
+        },
+        {
+          "slug": "content",
+          "label": "Annons",
+          "type": "portableText",
+          "searchable": true
+        },
+        {
+          "slug": "employment_type",
+          "label": "Anställningsform",
+          "type": "string",
+          "defaultValue": "Personlig assistans"
+        },
+        {
+          "slug": "location",
+          "label": "Ort",
+          "type": "string"
+        },
+        {
+          "slug": "hours",
+          "label": "Arbetstider",
+          "type": "string"
+        },
+        {
+          "slug": "percentage",
+          "label": "Tjänstegrad (%)",
+          "type": "integer"
+        },
+        {
+          "slug": "date_posted",
+          "label": "Publicerad",
+          "type": "datetime"
+        },
+        {
+          "slug": "deadline",
+          "label": "Sista ansökningsdag",
+          "type": "datetime"
+        },
+        {
+          "slug": "apply_email",
+          "label": "E-post för ansökningar",
+          "type": "string",
+          "defaultValue": "jobb@johnie.se"
+        },
+        {
+          "slug": "form_enabled",
+          "label": "Ansökningsformulär med filuppladdning",
+          "type": "boolean",
+          "defaultValue": false
+        }
+      ]
+    },
+    {
+      "slug": "faq",
+      "label": "Vanliga frågor",
+      "labelSingular": "Fråga",
+      "routable": false,
+      "supports": ["drafts", "revisions"],
+      "fields": [
+        {
+          "slug": "title",
+          "label": "Fråga",
+          "type": "string",
+          "required": true
+        },
+        {
+          "slug": "answer",
+          "label": "Svar",
+          "type": "text",
+          "required": true
+        },
+        {
+          "slug": "sort_order",
+          "label": "Ordning",
+          "type": "integer"
+        }
+      ]
+    },
+    {
+      "slug": "pages",
+      "label": "Sidor",
+      "labelSingular": "Sida",
+      "urlPattern": "/sidor/{slug}",
+      "supports": ["drafts", "revisions", "preview", "seo"],
+      "fields": [
+        {
+          "slug": "title",
+          "label": "Rubrik",
+          "type": "string",
+          "required": true,
+          "searchable": true
+        },
+        {
+          "slug": "excerpt",
+          "label": "Ingress",
+          "type": "text"
+        },
+        {
+          "slug": "featured_image",
+          "label": "Bild",
+          "type": "image"
+        },
+        {
+          "slug": "content",
+          "label": "Innehåll",
+          "type": "portableText",
+          "searchable": true
+        }
+      ]
+    }
+  ],
+  "menus": [
+    {
+      "name": "primary",
+      "label": "Huvudmeny",
+      "items": [
+        {
+          "type": "custom",
+          "label": "Lediga tjänster",
+          "url": "/#lediga-tjanster"
+        },
+        {
+          "type": "custom",
+          "label": "Vanliga frågor",
+          "url": "/#vanliga-fragor"
+        },
+        {
+          "type": "custom",
+          "label": "Om mig",
+          "url": "/sidor/om-mig"
+        }
+      ]
+    }
+  ],
+  "widgetAreas": [
+    {
+      "name": "tjanst",
+      "label": "Under tjänsteannonser",
+      "description": "Visas under varje tjänsteannons: arbetsgivaren och vad som krävs vid anställning",
+      "widgets": [
+        {
+          "type": "content",
+          "title": "Arbetsgivare: God Omsorg",
+          "content": [
+            {
+              "_type": "block",
+              "_key": "k001",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k000",
+                  "text": "God Omsorg är en del av God Assistans och bedriver avlösarservice, ledsagarservice och personlig assistans. Du anställs av God Omsorg och jobbar som min assistent.",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "k003",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k002",
+                  "text": "Trygg anställning med kollektivavtal",
+                  "marks": []
+                }
+              ],
+              "listItem": "bullet",
+              "level": 1
+            },
+            {
+              "_type": "block",
+              "_key": "k005",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k004",
+                  "text": "Introduktion och utbildning, även om du är ny i yrket",
+                  "marks": []
+                }
+              ],
+              "listItem": "bullet",
+              "level": 1
+            },
+            {
+              "_type": "block",
+              "_key": "k007",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k006",
+                  "text": "Stöd från en samordnare som finns tillgänglig vid frågor",
+                  "marks": []
+                }
+              ],
+              "listItem": "bullet",
+              "level": 1
+            },
+            {
+              "_type": "block",
+              "_key": "k009",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k008",
+                  "text": "Erfarenhetsutbyte med andra assistenter",
+                  "marks": []
+                }
+              ],
+              "listItem": "bullet",
+              "level": 1
+            },
+            {
+              "_type": "block",
+              "_key": "k011",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k010",
+                  "text": "Regelbundna uppföljningar och utvecklingssamtal",
+                  "marks": []
+                }
+              ],
+              "listItem": "bullet",
+              "level": 1
+            },
+            {
+              "_type": "block",
+              "_key": "k013",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k012",
+                  "text": "Friskvårdsbidrag",
+                  "marks": []
+                }
+              ],
+              "listItem": "bullet",
+              "level": 1
+            },
+            {
+              "_type": "block",
+              "_key": "k016",
+              "style": "normal",
+              "markDefs": [
+                {
+                  "_type": "link",
+                  "_key": "k014",
+                  "href": "https://godomsorg.se"
+                }
+              ],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k015",
+                  "text": "godomsorg.se",
+                  "marks": ["k014"]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "content",
+          "title": "Vid eventuell anställning",
+          "content": [
+            {
+              "_type": "block",
+              "_key": "k018",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k017",
+                  "text": "För anställning hos God Omsorg behöver du ha BankID och godkänna att använda det i tjänsten. Innan anställningen börjar behöver du kunna visa:",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "k020",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k019",
+                  "text": "Giltig ID-handling",
+                  "marks": []
+                }
+              ],
+              "listItem": "bullet",
+              "level": 1
+            },
+            {
+              "_type": "block",
+              "_key": "k024",
+              "style": "normal",
+              "markDefs": [
+                {
+                  "_type": "link",
+                  "_key": "k022",
+                  "href": "https://skatteverket.se/privat/folkbokforing/bestallpersonbevis.4.18e1b10334ebe8bc80001711.html"
+                }
+              ],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k021",
+                  "text": "Giltigt ",
+                  "marks": []
+                },
+                {
+                  "_type": "span",
+                  "_key": "k023",
+                  "text": "personbevis från Skatteverket",
+                  "marks": ["k022"]
+                }
+              ],
+              "listItem": "bullet",
+              "level": 1
+            },
+            {
+              "_type": "block",
+              "_key": "k026",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k025",
+                  "text": "Eventuella dokument som styrker rätten att arbeta i Sverige",
+                  "marks": []
+                }
+              ],
+              "listItem": "bullet",
+              "level": 1
+            },
+            {
+              "_type": "block",
+              "_key": "k028",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k027",
+                  "text": "Tjänsten kan omfatta ensamarbete och nattarbete som enligt Arbetsmiljöverkets föreskrifter inte får utföras av minderåriga, så du måste ha fyllt 18 år.",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "k034",
+              "style": "normal",
+              "markDefs": [
+                {
+                  "_type": "link",
+                  "_key": "k031",
+                  "href": "https://polisen.se/tjanster-tillstand/belastningsregistret/arbete-i-hemmet-med-aldre-och-personer-med-funktionsnedsattning-e-tjanst/"
+                }
+              ],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k029",
+                  "text": "Utdrag ur belastningsregistret:",
+                  "marks": ["strong"]
+                },
+                {
+                  "_type": "span",
+                  "_key": "k030",
+                  "text": " du behöver visa ett utdrag för arbete i hemmet med personer med funktionsnedsättning. Handläggningstiden varierar, så beställ det redan nu: ",
+                  "marks": []
+                },
+                {
+                  "_type": "span",
+                  "_key": "k032",
+                  "text": "beställ utdrag från Polisen",
+                  "marks": ["k031"]
+                },
+                {
+                  "_type": "span",
+                  "_key": "k033",
+                  "text": ".",
+                  "marks": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "footer",
+      "label": "Sidfot",
+      "description": "Visas i sidfoten",
+      "widgets": [
+        {
+          "type": "content",
+          "title": "Om sajten",
+          "content": [
+            {
+              "_type": "block",
+              "_key": "k036",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k035",
+                  "text": "Lediga tjänster som personlig assistent åt Johnie Hjelm i Sigtuna och Stockholm. Anställning sker via God Omsorg.",
+                  "marks": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "content": {
+    "tjanster": [
+      {
+        "id": "tjanst-vardag",
+        "slug": "personlig-assistent-vardag",
+        "status": "published",
+        "data": {
+          "title": "Vill du jobba 50% som personlig assistent och få vardagen att rulla för en driven crip?",
+          "excerpt": "Jag söker någon som får vardagen att rulla – så att jag kan fokusera på jobbet, livet med min fästmö, och allt däremellan.",
+          "featured_image": {
+            "$media": {
+              "url": "https://ik.imagekit.io/crip/johnie?tr=w-1600,f-jpg",
+              "alt": "Johnie Hjelm, Head of Engineering på Omni, leende i elektrisk rullstol",
+              "filename": "johnie-hjelm.jpg"
+            }
+          },
+          "content": [
+            {
+              "_type": "block",
+              "_key": "k041",
+              "style": "normal",
+              "markDefs": [
+                {
+                  "_type": "link",
+                  "_key": "k038",
+                  "href": "https://omni.se"
+                }
+              ],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k037",
+                  "text": "Jag heter Johnie, är 34 år och jobbar som Head of Engineering på ",
+                  "marks": []
+                },
+                {
+                  "_type": "span",
+                  "_key": "k039",
+                  "text": "Omni",
+                  "marks": ["k038"]
+                },
+                {
+                  "_type": "span",
+                  "_key": "k040",
+                  "text": ". Tekniknörd in i märgen. Jag lever med spinal muskelatrofi typ 2, vilket betyder att jag behöver assistans med det fysiska i vardagen.",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "k043",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k042",
+                  "text": "Det är här du kommer in.",
+                  "marks": ["strong"]
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "k045",
+              "style": "h2",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k044",
+                  "text": "Vad gör du egentligen?",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "k047",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k046",
+                  "text": "Det här är inte ett jobb där du bockar av en lista. Det handlar mer om att vara en partner som gör att allt flyter på.",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "k049",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k048",
+                  "text": "I praktiken:",
+                  "marks": ["strong"]
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "k052",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k050",
+                  "text": "Du är min förlängda arm",
+                  "marks": ["strong"]
+                },
+                {
+                  "_type": "span",
+                  "_key": "k051",
+                  "text": " – lyfter kaffekoppen när jag sitter fast i ett möte, fixar lunchen, tar fram datorn",
+                  "marks": []
+                }
+              ],
+              "listItem": "bullet",
+              "level": 1
+            },
+            {
+              "_type": "block",
+              "_key": "k055",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k053",
+                  "text": "Du hjälper till hemma",
+                  "marks": ["strong"]
+                },
+                {
+                  "_type": "span",
+                  "_key": "k054",
+                  "text": " – morgonrutiner, dusch, kvällsmat, hålla ordning",
+                  "marks": []
+                }
+              ],
+              "listItem": "bullet",
+              "level": 1
+            },
+            {
+              "_type": "block",
+              "_key": "k058",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k056",
+                  "text": "Du tänker ett steg före",
+                  "marks": ["strong"]
+                },
+                {
+                  "_type": "span",
+                  "_key": "k057",
+                  "text": " – ser vad som behövs utan att jag behöver säga det, men vet också när du ska hålla dig i bakgrunden",
+                  "marks": []
+                }
+              ],
+              "listItem": "bullet",
+              "level": 1
+            },
+            {
+              "_type": "block",
+              "_key": "k060",
+              "style": "h2",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k059",
+                  "text": "Vem är du?",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "k062",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k061",
+                  "text": "Erfarenhet och CV:n är sekundärt. Det viktiga är vem du är.",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "k064",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k063",
+                  "text": "Jag söker någon som tar initiativ utan att köra sitt eget race. Som förstår att vissa dagar är lugna (perfekt för poddar och egen tid) medan andra är intensiva. Som läser av när jag behöver hjälp och när jag bara vill bli lämnad ifred.",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "k066",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k065",
+                  "text": "Du är diskret – du kommer ha insyn i både mitt privatliv och jobbgrejer. Det stannar mellan oss.",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "k068",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k067",
+                  "text": "Meriterande men inget krav:",
+                  "marks": ["strong"]
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "k070",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k069",
+                  "text": "B-körkort",
+                  "marks": []
+                }
+              ],
+              "listItem": "bullet",
+              "level": 1
+            },
+            {
+              "_type": "block",
+              "_key": "k072",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k071",
+                  "text": "Tidigare erfarenhet av assistentarbete",
+                  "marks": []
+                }
+              ],
+              "listItem": "bullet",
+              "level": 1
+            },
+            {
+              "_type": "block",
+              "_key": "k075",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k073",
+                  "text": "Måste ha:",
+                  "marks": ["strong"]
+                },
+                {
+                  "_type": "span",
+                  "_key": "k074",
+                  "text": " Stark svenska och att vi klickar som personer. Vi kommer spendera mycket tid ihop, så kemin är avgörande.",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "k077",
+              "style": "h3",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k076",
+                  "text": "Arbetstid och schema",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "k079",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k078",
+                  "text": "Huvudsakligen vardagar, 07–19. Schema läggs 2 veckor i förväg. Ibland blir det kvällar eller resor – men inget du inte vet om i god tid. Går att kombinera med studier eller annat.",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "k082",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k080",
+                  "text": "Platser:",
+                  "marks": ["strong"]
+                },
+                {
+                  "_type": "span",
+                  "_key": "k081",
+                  "text": " Hemma i Sigtuna, kontoret i Stockholm, ibland på resande fot.",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "k084",
+              "style": "h3",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k083",
+                  "text": "Lön och anställning",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "k086",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k085",
+                  "text": "Fast timlön enligt kollektivavtal via God Omsorg. Plus OB, semester, tjänstepension och ersättning för utlägg.",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "k088",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k087",
+                  "text": "Du får en trygg anställning med stöd från erfarna samordnare, friskvårdsbidrag och möjlighet till utbildning.",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "k090",
+              "style": "h3",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k089",
+                  "text": "Tillträde",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "k092",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k091",
+                  "text": "Enligt överenskommelse, gärna snarast.",
+                  "marks": []
+                }
+              ]
+            }
+          ],
+          "employment_type": "Personlig assistans",
+          "location": "Sigtuna/Stockholm",
+          "hours": "Vardagar, 07–19",
+          "percentage": 50,
+          "date_posted": "2026-05-09T08:00:00.000Z",
+          "deadline": "2026-07-03T21:59:59.000Z",
+          "apply_email": "jobb@johnie.se",
+          "form_enabled": true,
+          "job_status": "öppen"
+        }
+      },
+      {
+        "id": "tjanst-90",
+        "slug": "personlig-assistent",
+        "status": "published",
+        "data": {
+          "title": "Vill du arbeta som personlig assistent och göra skillnad i vardagen för en driven crip?",
+          "excerpt": "Jag söker nu en strukturerad och proaktiv person som kan hjälpa mig att få vardagen att fungera smidigt så att jag kan fokusera på det jag är bäst på – att leda team och bygga teknik.",
+          "featured_image": {
+            "$media": {
+              "url": "https://ik.imagekit.io/crip/johnie?tr=w-1600,f-jpg",
+              "alt": "Johnie Hjelm, Head of Engineering på Omni, leende i elektrisk rullstol",
+              "filename": "johnie-hjelm.jpg"
+            }
+          },
+          "content": [
+            {
+              "_type": "block",
+              "_key": "k097",
+              "style": "normal",
+              "markDefs": [
+                {
+                  "_type": "link",
+                  "_key": "k094",
+                  "href": "https://omni.se"
+                }
+              ],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k093",
+                  "text": "Jag är Johnie, en nördig teknikintresserad person som lever med spinal muskelatrofi typ 2 och jobbar till vardags som Head of Engineering på ",
+                  "marks": []
+                },
+                {
+                  "_type": "span",
+                  "_key": "k095",
+                  "text": "Omni",
+                  "marks": ["k094"]
+                },
+                {
+                  "_type": "span",
+                  "_key": "k096",
+                  "text": ". Min vardag består av att leda ett utvecklingsteam, där vi bygger framtidens nyhetsplattformar.",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "k099",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k098",
+                  "text": "Men för att kunna fokusera på detta, jobbet och balansen med livet tillsammans med min fästmö, behöver jag någon som hjälper mig med allt annat.",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "k101",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k100",
+                  "text": "Det är här du kommer in.",
+                  "marks": ["strong"]
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "k103",
+              "style": "h2",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k102",
+                  "text": "Vad rollen egentligen handlar om",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "k105",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k104",
+                  "text": "Det här är inte ett traditionellt assistent-jobb där du bara utför uppgifter från en lista. Det här är en roll där du blir en viktig partner i att göra min vardag smidigare.",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "k107",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k106",
+                  "text": "Konkret innebär det:",
+                  "marks": ["strong"]
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "k110",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k108",
+                  "text": "Du är min förlängda arm när jag behöver det",
+                  "marks": ["strong"]
+                },
+                {
+                  "_type": "span",
+                  "_key": "k109",
+                  "text": " – om jag är på möte och behöver lyfta kaffekoppen, justera skärmen, eller värma min lunchlåda, är du där.",
+                  "marks": []
+                }
+              ],
+              "listItem": "bullet",
+              "level": 1
+            },
+            {
+              "_type": "block",
+              "_key": "k113",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k111",
+                  "text": "Du gör vardagen hemma smidig",
+                  "marks": ["strong"]
+                },
+                {
+                  "_type": "span",
+                  "_key": "k112",
+                  "text": " – från morgonrutiner till kvällsmat, från dusch till att organisera hemmet.",
+                  "marks": []
+                }
+              ],
+              "listItem": "bullet",
+              "level": 1
+            },
+            {
+              "_type": "block",
+              "_key": "k116",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k114",
+                  "text": "Du tänker ett steg före",
+                  "marks": ["strong"]
+                },
+                {
+                  "_type": "span",
+                  "_key": "k115",
+                  "text": " – märker när du behöver agera utan att jag behöver be om det, eller hålla dig i bakgrunden när det behövs.",
+                  "marks": []
+                }
+              ],
+              "listItem": "bullet",
+              "level": 1
+            },
+            {
+              "_type": "block",
+              "_key": "k118",
+              "style": "h3",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k117",
+                  "text": "Vem söker jag?",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "k122",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k119",
+                  "text": "Det viktigaste är inte erfarenhet eller formella kvalifikationer – det viktigaste är ",
+                  "marks": []
+                },
+                {
+                  "_type": "span",
+                  "_key": "k120",
+                  "text": "vem du är som person",
+                  "marks": ["strong"]
+                },
+                {
+                  "_type": "span",
+                  "_key": "k121",
+                  "text": ".",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "k124",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k123",
+                  "text": "Jag söker dig som:",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "k127",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k125",
+                  "text": "Är självgående men inte envis",
+                  "marks": ["strong"]
+                },
+                {
+                  "_type": "span",
+                  "_key": "k126",
+                  "text": " – du tar initiativ och kör på, men frågar när du är osäker. Du förstår skillnaden",
+                  "marks": []
+                }
+              ],
+              "listItem": "bullet",
+              "level": 1
+            },
+            {
+              "_type": "block",
+              "_key": "k130",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k128",
+                  "text": "Hanterar växlingar",
+                  "marks": ["strong"]
+                },
+                {
+                  "_type": "span",
+                  "_key": "k129",
+                  "text": " – vissa dagar är lugna, andra intensiva. Vissa veckor är vi mestadels hemma, andra reser vi. Du tycker det är spännande och kan underhålla dig själv vid dötid",
+                  "marks": []
+                }
+              ],
+              "listItem": "bullet",
+              "level": 1
+            },
+            {
+              "_type": "block",
+              "_key": "k133",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k131",
+                  "text": "Kan läsa situationer",
+                  "marks": ["strong"]
+                },
+                {
+                  "_type": "span",
+                  "_key": "k132",
+                  "text": " – du förstår när jag behöver hjälp och när jag klarar mig själv. När ett möte kräver full fokus och när vi kan småprata",
+                  "marks": []
+                }
+              ],
+              "listItem": "bullet",
+              "level": 1
+            },
+            {
+              "_type": "block",
+              "_key": "k136",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k134",
+                  "text": "Är diskret och professionell",
+                  "marks": ["strong"]
+                },
+                {
+                  "_type": "span",
+                  "_key": "k135",
+                  "text": " – du kommer ha insyn i både privatliv och känslig arbetsinformation. Det stannar mellan oss",
+                  "marks": []
+                }
+              ],
+              "listItem": "bullet",
+              "level": 1
+            },
+            {
+              "_type": "block",
+              "_key": "k139",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k137",
+                  "text": "Språk:",
+                  "marks": ["strong"]
+                },
+                {
+                  "_type": "span",
+                  "_key": "k138",
+                  "text": " Du behöver vara stark på svenska.",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "k141",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k140",
+                  "text": "Meriterande men inte nödvändigt:",
+                  "marks": ["strong"]
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "k143",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k142",
+                  "text": "Erfarenhet av assistentarbete eller liknande roll där du stöttat någon i deras vardag",
+                  "marks": []
+                }
+              ],
+              "listItem": "bullet",
+              "level": 1
+            },
+            {
+              "_type": "block",
+              "_key": "k145",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k144",
+                  "text": "B-körkort (gör många situationer enklare, men inte ett krav)",
+                  "marks": []
+                }
+              ],
+              "listItem": "bullet",
+              "level": 1
+            },
+            {
+              "_type": "block",
+              "_key": "k148",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k146",
+                  "text": "Viktigast av allt:",
+                  "marks": ["strong"]
+                },
+                {
+                  "_type": "span",
+                  "_key": "k147",
+                  "text": " Vi måste klicka som personer. Den här rollen kräver ett genuint förtroende och en bra kemi. Vi kommer spendera mycket tid tillsammans, så det är avgörande att vi trivs i varandras sällskap.",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "k150",
+              "style": "h3",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k149",
+                  "text": "Arbetstid och schema",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "k154",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k151",
+                  "text": "Tjänsten är på cirka ",
+                  "marks": []
+                },
+                {
+                  "_type": "span",
+                  "_key": "k152",
+                  "text": "90%",
+                  "marks": ["strong"]
+                },
+                {
+                  "_type": "span",
+                  "_key": "k153",
+                  "text": " beroende på önskemål och behov.",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "k156",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k155",
+                  "text": "Typisk arbetsschema:",
+                  "marks": ["strong"]
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "k158",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k157",
+                  "text": "Huvudsakligen vardagar med dagtid som grund",
+                  "marks": []
+                }
+              ],
+              "listItem": "bullet",
+              "level": 1
+            },
+            {
+              "_type": "block",
+              "_key": "k160",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k159",
+                  "text": "Schemaläggning sker i samråd 2-4 veckor i förväg",
+                  "marks": []
+                }
+              ],
+              "listItem": "bullet",
+              "level": 1
+            },
+            {
+              "_type": "block",
+              "_key": "k162",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k161",
+                  "text": "Viss flexibilitet kan behövas för särskilda evenemang, möten eller resor",
+                  "marks": []
+                }
+              ],
+              "listItem": "bullet",
+              "level": 1
+            },
+            {
+              "_type": "block",
+              "_key": "k164",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k163",
+                  "text": "Möjlighet att kombinera med studier eller andra åtaganden",
+                  "marks": []
+                }
+              ],
+              "listItem": "bullet",
+              "level": 1
+            },
+            {
+              "_type": "block",
+              "_key": "k166",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k165",
+                  "text": "Arbetsplatser:",
+                  "marks": ["strong"]
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "k168",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k167",
+                  "text": "Delvis hemma hos mig i Sigtuna",
+                  "marks": []
+                }
+              ],
+              "listItem": "bullet",
+              "level": 1
+            },
+            {
+              "_type": "block",
+              "_key": "k170",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k169",
+                  "text": "Delvis på mitt kontor i Stockholm",
+                  "marks": []
+                }
+              ],
+              "listItem": "bullet",
+              "level": 1
+            },
+            {
+              "_type": "block",
+              "_key": "k172",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k171",
+                  "text": "Ibland på resande fot för arbetsrelaterade eller privata resor",
+                  "marks": []
+                }
+              ],
+              "listItem": "bullet",
+              "level": 1
+            },
+            {
+              "_type": "block",
+              "_key": "k174",
+              "style": "h3",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k173",
+                  "text": "Din arbetsmiljö",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "k176",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k175",
+                  "text": "Som personlig assistent till mig kommer du främst arbeta självständigt under dina pass. Du får tillgång till:",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "k179",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k177",
+                  "text": "Tydlig kommunikation",
+                  "marks": ["strong"]
+                },
+                {
+                  "_type": "span",
+                  "_key": "k178",
+                  "text": " – vi har regelbundna avstämningar för att säkerställa att allt fungerar",
+                  "marks": []
+                }
+              ],
+              "listItem": "bullet",
+              "level": 1
+            },
+            {
+              "_type": "block",
+              "_key": "k182",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k180",
+                  "text": "Stöd när du behöver",
+                  "marks": ["strong"]
+                },
+                {
+                  "_type": "span",
+                  "_key": "k181",
+                  "text": " – både från mig och från God Omsorgs samordnare",
+                  "marks": []
+                }
+              ],
+              "listItem": "bullet",
+              "level": 1
+            },
+            {
+              "_type": "block",
+              "_key": "k185",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k183",
+                  "text": "Varierande arbetsmiljöer",
+                  "marks": ["strong"]
+                },
+                {
+                  "_type": "span",
+                  "_key": "k184",
+                  "text": " – hemmet i Sigtuna, kontoret i Stockholm och ibland andra platser",
+                  "marks": []
+                }
+              ],
+              "listItem": "bullet",
+              "level": 1
+            },
+            {
+              "_type": "block",
+              "_key": "k187",
+              "style": "h3",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k186",
+                  "text": "Lön och anställningsform",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "k189",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k188",
+                  "text": "Fast timlön enligt kollektivavtal.",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "k191",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k190",
+                  "text": "Utöver grundlön tillkommer:",
+                  "marks": ["strong"]
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "k193",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k192",
+                  "text": "OB-tillägg för obekväm arbetstid",
+                  "marks": []
+                }
+              ],
+              "listItem": "bullet",
+              "level": 1
+            },
+            {
+              "_type": "block",
+              "_key": "k195",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k194",
+                  "text": "Semesterersättning enligt kollektivavtal",
+                  "marks": []
+                }
+              ],
+              "listItem": "bullet",
+              "level": 1
+            },
+            {
+              "_type": "block",
+              "_key": "k197",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k196",
+                  "text": "Tjänstepension",
+                  "marks": []
+                }
+              ],
+              "listItem": "bullet",
+              "level": 1
+            },
+            {
+              "_type": "block",
+              "_key": "k199",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k198",
+                  "text": "Ersättning för resor och utlägg",
+                  "marks": []
+                }
+              ],
+              "listItem": "bullet",
+              "level": 1
+            },
+            {
+              "_type": "block",
+              "_key": "k201",
+              "style": "h3",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k200",
+                  "text": "Vad vi erbjuder",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "k204",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k202",
+                  "text": "Trygg anställning",
+                  "marks": ["strong"]
+                },
+                {
+                  "_type": "span",
+                  "_key": "k203",
+                  "text": " genom etablerat PA-företag (God Omsorg)",
+                  "marks": []
+                }
+              ],
+              "listItem": "bullet",
+              "level": 1
+            },
+            {
+              "_type": "block",
+              "_key": "k207",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k205",
+                  "text": "Kompetensutveckling",
+                  "marks": ["strong"]
+                },
+                {
+                  "_type": "span",
+                  "_key": "k206",
+                  "text": " – fortlöpande utbildning och introduktionsprogram",
+                  "marks": []
+                }
+              ],
+              "listItem": "bullet",
+              "level": 1
+            },
+            {
+              "_type": "block",
+              "_key": "k210",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k208",
+                  "text": "Professionellt stöd",
+                  "marks": ["strong"]
+                },
+                {
+                  "_type": "span",
+                  "_key": "k209",
+                  "text": " – tillgång till erfaren samordnare och kollegor",
+                  "marks": []
+                }
+              ],
+              "listItem": "bullet",
+              "level": 1
+            },
+            {
+              "_type": "block",
+              "_key": "k213",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k211",
+                  "text": "Friskvårdsbidrag",
+                  "marks": ["strong"]
+                },
+                {
+                  "_type": "span",
+                  "_key": "k212",
+                  "text": " – för din hälsa och ditt välmående",
+                  "marks": []
+                }
+              ],
+              "listItem": "bullet",
+              "level": 1
+            },
+            {
+              "_type": "block",
+              "_key": "k216",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k214",
+                  "text": "Varierad arbetsvardag",
+                  "marks": ["strong"]
+                },
+                {
+                  "_type": "span",
+                  "_key": "k215",
+                  "text": " – ingen dag är den andra lik",
+                  "marks": []
+                }
+              ],
+              "listItem": "bullet",
+              "level": 1
+            },
+            {
+              "_type": "block",
+              "_key": "k218",
+              "style": "h3",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k217",
+                  "text": "Tillträde",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "k220",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k219",
+                  "text": "Enligt överenskommelse, gärna snarast.",
+                  "marks": []
+                }
+              ]
+            }
+          ],
+          "employment_type": "Personlig assistans",
+          "location": "Sigtuna/Stockholm",
+          "hours": "Vardagar, 07–19",
+          "percentage": 90,
+          "date_posted": "2026-01-15T08:00:00.000Z",
+          "deadline": "2026-04-27T21:59:59.000Z",
+          "apply_email": "jobb@johnie.se",
+          "form_enabled": false,
+          "job_status": "tillsatt"
+        }
+      }
+    ],
+    "faq": [
+      {
+        "id": "faq-1",
+        "slug": "fraga-1",
+        "status": "published",
+        "data": {
+          "title": "Behöver jag ha erfarenhet av assistentarbete?",
+          "answer": "Nej, erfarenhet är meriterande men inget krav. Det viktigaste är vem du är som person – din förmåga att tänka proaktivt, läsa situationer och skapa ett genuint förtroende. God Omsorg erbjuder introduktion och utbildning för dig som är ny i yrket, och vi tar det i lugn takt tills du känner dig trygg i rollen.",
+          "sort_order": 1
+        }
+      },
+      {
+        "id": "faq-2",
+        "slug": "fraga-2",
+        "status": "published",
+        "data": {
+          "title": "Hur ser en typisk arbetsdag ut?",
+          "answer": "Det finns ingen typisk dag, och det är en del av det roliga. Vissa dagar arbetar vi hemma i Sigtuna med morgonrutiner, luncher och vardagssysslor. Andra dagar är vi på Omnis kontor i Stockholm där jag har möten och du stöttar praktiskt. Ibland följer du med på resor. Det viktiga är att du trivs med variation och kan anpassa dig efter vad dagen kräver.",
+          "sort_order": 2
+        }
+      },
+      {
+        "id": "faq-3",
+        "slug": "fraga-3",
+        "status": "published",
+        "data": {
+          "title": "Kan jag kombinera tjänsten med studier?",
+          "answer": "Absolut. Schemat läggs i samråd i god tid i förväg, vilket gör det möjligt att kombinera med studier eller andra åtaganden. Under lugnare dagar finns ofta tid för egna sysslor när jag inte behöver stöd. Många assistenter studerar vid sidan om, och vi gör vårt bästa för att få det att fungera för båda parter.",
+          "sort_order": 3
+        }
+      },
+      {
+        "id": "faq-4",
+        "slug": "fraga-4",
+        "status": "published",
+        "data": {
+          "title": "Vad händer efter att jag skickat in min ansökan?",
+          "answer": "Jag går igenom ansökningar löpande och återkopplar vanligtvis inom 1–2 veckor. Om jag tror att vi kan vara en bra match bjuder jag in till ett första, informellt möte – ofta digitalt – där vi lär känna varandra och pratar om förväntningar och förutsättningar. Därefter kan det bli aktuellt med ett fysiskt möte och en provdag, så att vi båda känner att kemin stämmer och att rollen fungerar i praktiken.",
+          "sort_order": 4
+        }
+      },
+      {
+        "id": "faq-5",
+        "slug": "fraga-5",
+        "status": "published",
+        "data": {
+          "title": "Vad är SMA typ 2 och vad innebär det i praktiken?",
+          "answer": "Spinal muskelatrofi (SMA) typ 2 är en genetisk sjukdom som påverkar nervcellerna som styr musklerna. För mig innebär det att jag använder elektrisk rullstol och behöver hjälp med de flesta fysiska aktiviteter – från att lyfta en kaffekopp till att klä på mig. Min kognitiva förmåga är helt opåverkad, och med rätt stöd lever jag ett fullvärdigt liv med karriär, relationer och engagemang. Det är där du som assistent kommer in.",
+          "sort_order": 5
+        }
+      },
+      {
+        "id": "faq-6",
+        "slug": "fraga-6",
+        "status": "published",
+        "data": {
+          "title": "Var kommer jag att arbeta?",
+          "answer": "Främst på tre platser: hemma hos mig i Sigtuna, på Omnis kontor i Stockholm och ibland på resande fot, både på arbetsresor och privata resor. Fördelningen varierar från vecka till vecka beroende på mitt schema. Vi planerar alltid i förväg så att du vet vad som väntar.",
+          "sort_order": 6
+        }
+      },
+      {
+        "id": "faq-7",
+        "slug": "fraga-7",
+        "status": "published",
+        "data": {
+          "title": "Varför är personlig kemi så viktigt?",
+          "answer": "Vi kommer spendera mycket tid tillsammans, ofta i nära situationer. Det är avgörande att vi trivs i varandras sällskap och att det känns naturligt. Jag söker inte bara någon som kan utföra uppgifter, utan en partner som jag kan ha ett genuint förtroende för och prata med under dagen. Om vi inte klickar som personer kommer ingen av oss trivas, oavsett hur kompetent du är på pappret.",
+          "sort_order": 7
+        }
+      }
+    ],
+    "pages": [
+      {
+        "id": "om-mig",
+        "slug": "om-mig",
+        "status": "published",
+        "data": {
+          "title": "Om mig",
+          "excerpt": "Jag heter Johnie, är 34 år och jobbar som Head of Engineering på Omni. Jag lever med spinal muskelatrofi typ 2 och behöver assistans med det fysiska i vardagen – det är där du kommer in.",
+          "featured_image": {
+            "$media": {
+              "url": "https://ik.imagekit.io/crip/johnie?tr=w-1600,f-jpg",
+              "alt": "Johnie Hjelm, Head of Engineering på Omni, leende i elektrisk rullstol",
+              "filename": "johnie-hjelm.jpg"
+            }
+          },
+          "content": [
+            {
+              "_type": "block",
+              "_key": "k225",
+              "style": "normal",
+              "markDefs": [
+                {
+                  "_type": "link",
+                  "_key": "k222",
+                  "href": "https://omni.se"
+                }
+              ],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k221",
+                  "text": "Jag är 34 år och jobbar som Head of Engineering på ",
+                  "marks": []
+                },
+                {
+                  "_type": "span",
+                  "_key": "k223",
+                  "text": "Omni",
+                  "marks": ["k222"]
+                },
+                {
+                  "_type": "span",
+                  "_key": "k224",
+                  "text": ", där jag leder ett team. Jag lever med spinal muskelatrofi typ 2, vilket betyder att jag behöver assistans dygnet runt för fysiska aktiviteter.",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "k228",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k226",
+                  "text": "Mitt arbetsliv",
+                  "marks": ["strong"]
+                },
+                {
+                  "_type": "span",
+                  "_key": "k227",
+                  "text": " kretsar kring att leda utveckling av framtidens nyhetsplattformar, bygga inkluderande tech-team och se till att mina kollegor kan göra sitt bästa jobb. Jag brinner för strategiskt tänkande, problemlösning och att skapa miljöer där människor blomstrar.",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "k231",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k229",
+                  "text": "Mitt privatliv",
+                  "marks": ["strong"]
+                },
+                {
+                  "_type": "span",
+                  "_key": "k230",
+                  "text": " delar jag med min fästmö i Sigtuna. På fritiden kopplar jag av med bra serier, reser och upptäcker nya platser och umgås med nära och kära. Jag är en tekniknörd in i själen och hänger gärna med i de senaste innovationerna.",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "k234",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k232",
+                  "text": "Utmaningen just nu:",
+                  "marks": ["strong"]
+                },
+                {
+                  "_type": "span",
+                  "_key": "k233",
+                  "text": " att få ihop allt – jobbet, hemmet och kärlekslivet. Därför behöver jag en assistent som gör att varje dag flyter på, så att jag kan fokusera på det som verkligen betyder något.",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "k242",
+              "style": "normal",
+              "markDefs": [
+                {
+                  "_type": "link",
+                  "_key": "k236",
+                  "href": "https://johnie.se"
+                },
+                {
+                  "_type": "link",
+                  "_key": "k239",
+                  "href": "https://hejaolika.se/artikel/tech-stjarna-och-sma-aktivist-johnies-dubbla-kamp/"
+                }
+              ],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k235",
+                  "text": "Läs mer på ",
+                  "marks": []
+                },
+                {
+                  "_type": "span",
+                  "_key": "k237",
+                  "text": "johnie.se",
+                  "marks": ["k236"]
+                },
+                {
+                  "_type": "span",
+                  "_key": "k238",
+                  "text": " eller i ",
+                  "marks": []
+                },
+                {
+                  "_type": "span",
+                  "_key": "k240",
+                  "text": "intervjun i Heja Olika",
+                  "marks": ["k239"]
+                },
+                {
+                  "_type": "span",
+                  "_key": "k241",
+                  "text": ".",
+                  "marks": []
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": "integritetspolicy",
+        "slug": "integritetspolicy",
+        "status": "published",
+        "data": {
+          "title": "Så hanterar vi dina uppgifter",
+          "excerpt": "Vilka uppgifter vi sparar när du söker en tjänst, varför och hur länge.",
+          "content": [
+            {
+              "_type": "block",
+              "_key": "k244",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k243",
+                  "text": "När du söker en tjänst via formuläret på den här sajten behandlar vi de uppgifter du skickar in. Här beskriver vi vilka uppgifter det gäller, varför vi behandlar dem och hur länge de sparas.",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "k246",
+              "style": "h2",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k245",
+                  "text": "Vilka uppgifter vi sparar",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "k248",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k247",
+                  "text": "Namn, e-postadress och telefonnummer",
+                  "marks": []
+                }
+              ],
+              "listItem": "bullet",
+              "level": 1
+            },
+            {
+              "_type": "block",
+              "_key": "k250",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k249",
+                  "text": "Filerna du laddar upp, till exempel CV och personligt brev",
+                  "marks": []
+                }
+              ],
+              "listItem": "bullet",
+              "level": 1
+            },
+            {
+              "_type": "block",
+              "_key": "k252",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k251",
+                  "text": "Vilken tjänst du sökte och när ansökan skickades",
+                  "marks": []
+                }
+              ],
+              "listItem": "bullet",
+              "level": 1
+            },
+            {
+              "_type": "block",
+              "_key": "k254",
+              "style": "h2",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k253",
+                  "text": "Varför",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "k256",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k255",
+                  "text": "Uppgifterna används bara för att bedöma din ansökan och kontakta dig om tjänsten. De delas med God Omsorg om du går vidare i rekryteringen, eftersom de är arbetsgivare. De säljs aldrig och används inte för marknadsföring.",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "k258",
+              "style": "h2",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k257",
+                  "text": "Hur länge",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "k260",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k259",
+                  "text": "Ansökningar raderas automatiskt sex månader efter att de skickades in. Du kan när som helst be om att få din ansökan raderad tidigare.",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "k262",
+              "style": "h2",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k261",
+                  "text": "Var uppgifterna lagras",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "k264",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k263",
+                  "text": "Filer och uppgifter lagras hos Cloudflare inom ramen för den här sajten. Bara Johnie har åtkomst till dem.",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "k266",
+              "style": "h2",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k265",
+                  "text": "Dina rättigheter",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "k271",
+              "style": "normal",
+              "markDefs": [
+                {
+                  "_type": "link",
+                  "_key": "k268",
+                  "href": "mailto:jobb@johnie.se"
+                }
+              ],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k267",
+                  "text": "Du har rätt att få veta vilka uppgifter vi har om dig, att få dem rättade och att få dem raderade. Mejla ",
+                  "marks": []
+                },
+                {
+                  "_type": "span",
+                  "_key": "k269",
+                  "text": "jobb@johnie.se",
+                  "marks": ["k268"]
+                },
+                {
+                  "_type": "span",
+                  "_key": "k270",
+                  "text": " så hjälper vi dig.",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "k273",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k272",
+                  "text": "Söker du via e-post gäller samma sak för mejlet och dess bilagor.",
+                  "marks": []
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ]
+  }
+}
