@@ -1,0 +1,134 @@
+---
+import { getEmDashEntry } from "emdash";
+import { Image } from "emdash/ui";
+
+const ABOUT_SLUG = "om-mig";
+
+interface Props {
+  headingLevel?: 2 | 3;
+  priority?: boolean;
+}
+
+const { headingLevel = 2, priority = false } = Astro.props;
+
+const { entry: page, cacheHint } = await getEmDashEntry("pages", ABOUT_SLUG);
+
+if (Astro.cache?.enabled) {
+  Astro.cache.set(cacheHint);
+}
+
+const Heading = `h${headingLevel}` as const;
+---
+
+{page && (
+  <div class="about">
+    {page.data.featured_image && (
+      <div class="about__media" {...page.edit.featured_image}>
+        <Image
+          image={page.data.featured_image}
+          sizes="(min-width: 900px) 360px, 100vw"
+          priority={priority}
+        />
+      </div>
+    )}
+    <div class="about__body">
+      <p class="eyebrow">Johnie Hjelm</p>
+      <Heading class="about__title" {...page.edit.title}>
+        {page.data.title}
+      </Heading>
+      {page.data.excerpt && (
+        <p class="about__text" {...page.edit.excerpt}>
+          {page.data.excerpt}
+        </p>
+      )}
+      <a href={`/sidor/${page.id}`} class="arrow-link about__link">
+        Läs mer om mig
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.75"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M5 12h14" />
+          <path d="m12 5 7 7-7 7" />
+        </svg>
+      </a>
+    </div>
+  </div>
+)}
+
+<style>
+  .about {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: center;
+    gap: var(--spacing-6);
+    padding: var(--card-padding);
+    border-radius: var(--radius-xl);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-card);
+  }
+
+  .about__media {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 4 / 3;
+    border-radius: var(--radius-lg);
+    background: var(--color-fill);
+  }
+
+  .about__media::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    outline: 1px solid var(--color-media-outline);
+    outline-offset: -1px;
+    pointer-events: none;
+  }
+
+  .about__media :global(img) {
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    object-fit: cover;
+  }
+
+  .about__body {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--spacing-3);
+    padding: var(--spacing-4) var(--spacing-4) var(--spacing-6);
+  }
+
+  .about__title {
+    font-size: var(--font-size-2xl);
+  }
+
+  .about__text {
+    max-width: 52ch;
+    font-size: var(--font-size-lg);
+    line-height: var(--leading-normal);
+    color: var(--color-text-secondary);
+  }
+
+  .about__link {
+    margin-top: var(--spacing-2);
+    color: var(--color-text);
+  }
+
+  @media (min-width: 720px) {
+    .about {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    }
+
+    .about__body {
+      padding: clamp(1.5rem, 1rem + 2vw, 2.5rem);
+    }
+  }
+</style>

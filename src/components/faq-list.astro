@@ -1,0 +1,139 @@
+---
+import { getEmDashCollection } from "emdash";
+
+interface Props {
+  headingLevel?: 2 | 3;
+}
+
+const { headingLevel = 2 } = Astro.props;
+
+const { entries, cacheHint } = await getEmDashCollection("faq", {
+  limit: 100,
+});
+
+if (Astro.cache?.enabled) {
+  Astro.cache.set(cacheHint);
+}
+
+const questions = entries.toSorted(
+  (a, b) =>
+    (a.data.sort_order ?? Number.MAX_SAFE_INTEGER) -
+    (b.data.sort_order ?? Number.MAX_SAFE_INTEGER)
+);
+
+const Heading = `h${headingLevel}` as const;
+---
+
+{questions.length > 0 && (
+  <section
+    class="band section faq"
+    id="vanliga-fragor"
+    aria-labelledby="faq-title"
+  >
+    <div class="frame faq__layout">
+      <div class="faq__head">
+        <p class="eyebrow">Frågor och svar</p>
+        <Heading id="faq-title" class="faq__title">
+          Vanliga frågor
+        </Heading>
+        <p class="faq__lead">
+          Hittar du inte svaret? Mejla{" "}
+          <a href="mailto:jobb@johnie.se">jobb@johnie.se</a>.
+        </p>
+      </div>
+      <div class="faq__list">
+        {questions.map((question) => (
+          <details class="faq__item">
+            <summary class="faq__question" {...question.edit.title}>
+              {question.data.title}
+            </summary>
+            <p class="faq__answer" {...question.edit.answer}>
+              {question.data.answer}
+            </p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+)}
+
+<style>
+  .faq__layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--spacing-8);
+  }
+
+  .faq__title {
+    margin-top: var(--spacing-4);
+    font-size: var(--font-size-3xl);
+  }
+
+  .faq__lead {
+    margin-top: var(--spacing-4);
+    color: var(--color-text-secondary);
+  }
+
+  .faq__list {
+    border-block-start: 1px solid var(--color-border);
+  }
+
+  .faq__item {
+    border-block-end: 1px solid var(--color-border);
+  }
+
+  .faq__question {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--spacing-4);
+    padding-block: var(--spacing-5);
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-heading);
+    letter-spacing: var(--tracking-snug);
+    line-height: var(--leading-snug);
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .faq__question::-webkit-details-marker {
+    display: none;
+  }
+
+  .faq__question::after {
+    content: "+";
+    flex-shrink: 0;
+    font-family: var(--font-mono);
+    font-weight: 400;
+    color: var(--color-muted);
+    transition: rotate var(--transition-fast);
+  }
+
+  .faq__item[open] .faq__question::after {
+    rotate: 45deg;
+  }
+
+  .faq__question:hover {
+    color: var(--color-text);
+  }
+
+  .faq__answer {
+    max-width: 62ch;
+    padding-block-end: var(--spacing-6);
+    line-height: var(--leading-relaxed);
+    color: var(--color-text-secondary);
+  }
+
+  @media (min-width: 960px) {
+    .faq__layout {
+      grid-template-columns: minmax(14rem, 1fr) minmax(0, 2fr);
+      column-gap: clamp(2rem, 1rem + 4vw, 6rem);
+    }
+
+    .faq__head {
+      position: sticky;
+      top: calc(var(--nav-height) + var(--spacing-8));
+      align-self: start;
+    }
+  }
+</style>

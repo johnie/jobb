@@ -1,0 +1,265 @@
+---
+import type { ContentEntry, InferCollectionData } from "emdash";
+
+import { Image } from "emdash/ui";
+
+import { getDeadlineNote, getJobFacts } from "../lib/job-display";
+import { getJobState, JOB_STATE_LABEL } from "../lib/jobs";
+import JobStatus from "./job-status.astro";
+
+interface Props {
+  job: ContentEntry<InferCollectionData<"tjanster">>;
+  variant?: "feature" | "row";
+  headingLevel?: 2 | 3;
+  priority?: boolean;
+}
+
+const {
+  job,
+  variant = "feature",
+  headingLevel = 3,
+  priority = false,
+} = Astro.props;
+
+const Heading = `h${headingLevel}` as const;
+const href = `/tjanster/${job.id}`;
+const titleId = `job-${variant}-${job.id}`;
+const state = getJobState(job.data);
+const facts = getJobFacts(job.data);
+const note = getDeadlineNote(state, job.data.deadline);
+const image = variant === "feature" ? job.data.featured_image : undefined;
+---
+
+<article class:list={["job", `job--${variant}`]}>
+  {image && (
+    <a href={href} class="job__media" tabindex="-1" aria-hidden="true">
+      <div class="job__image" {...job.edit.featured_image}>
+        <Image
+          image={image}
+          sizes="(min-width: 900px) 520px, 100vw"
+          priority={priority}
+        />
+      </div>
+    </a>
+  )}
+  <div class="job__body">
+    <a href={href} class="job__link" aria-labelledby={titleId}>
+      <span class="job__status">
+        <JobStatus state={state} label={JOB_STATE_LABEL[state]} />
+      </span>
+      <Heading class="job__title" id={titleId} {...job.edit.title}>
+        {job.data.title}
+      </Heading>
+      {variant === "feature" && job.data.excerpt && (
+        <p class="job__excerpt" {...job.edit.excerpt}>
+          {job.data.excerpt}
+        </p>
+      )}
+      {facts.length > 0 && (
+        <ul class="job__facts" aria-label="Fakta om tjänsten">
+          {facts.map((fact) => (
+            <li>{fact}</li>
+          ))}
+        </ul>
+      )}
+      {variant === "feature" && <p class="job__note">{note}</p>}
+      {variant === "feature" && (
+        <span class="job__cta arrow-link" aria-hidden="true">
+          Läs annonsen
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.75"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M5 12h14" />
+            <path d="m12 5 7 7-7 7" />
+          </svg>
+        </span>
+      )}
+    </a>
+  </div>
+</article>
+
+<style>
+  .job {
+    position: relative;
+    min-width: 0;
+  }
+
+  .job:has(.job__link:focus-visible) {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 3px;
+  }
+
+  @supports selector(:has(*)) {
+    .job__link:focus-visible {
+      outline: none;
+    }
+  }
+
+  .job__link {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-3);
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .job__title {
+    color: var(--color-text);
+    text-decoration-line: underline;
+    text-decoration-thickness: 1px;
+    text-decoration-color: transparent;
+    text-underline-offset: 0.18em;
+    transition: text-decoration-color var(--transition-fast);
+  }
+
+  .job:has(.job__link:hover) .job__title {
+    text-decoration-color: currentColor;
+  }
+
+  .job__excerpt {
+    font-size: var(--font-size-lg);
+    line-height: var(--leading-normal);
+    color: var(--color-text-secondary);
+  }
+
+  .job__facts {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: var(--spacing-2);
+    list-style: none;
+    font-size: var(--font-size-sm);
+    color: var(--color-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Trailing separators, so a wrapped line never starts with a dot */
+  .job__facts > :not(:last-child)::after {
+    content: "·";
+    content: "·" / "";
+    margin-inline-start: var(--spacing-2);
+  }
+
+  .job__note {
+    font-size: var(--font-size-sm);
+    color: var(--color-text);
+  }
+
+  /* Feature: large split card for current openings */
+  .job--feature {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    padding: var(--card-padding);
+    border-radius: var(--radius-xl);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-card);
+    transition: box-shadow var(--transition-base);
+  }
+
+  .job--feature:not(:has(.job__media)) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .job--feature:has(.job__link:hover, .job__media:hover) {
+    box-shadow: var(--shadow-card-hover);
+  }
+
+  .job__media {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    aspect-ratio: 4 / 3;
+    border-radius: var(--radius-lg);
+    background: var(--color-fill);
+  }
+
+  .job__media::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    outline: 1px solid var(--color-media-outline);
+    outline-offset: -1px;
+    pointer-events: none;
+  }
+
+  .job__image {
+    height: 100%;
+  }
+
+  .job__image :global(img) {
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    object-fit: cover;
+    transition: scale 500ms var(--ease-out);
+  }
+
+  .job--feature:has(.job__link:hover, .job__media:hover)
+    .job__image
+    :global(img) {
+    scale: 1.03;
+  }
+
+  .job--feature .job__body {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: clamp(1.5rem, 1rem + 2vw, 3rem);
+  }
+
+  .job--feature .job__link {
+    gap: var(--spacing-4);
+  }
+
+  .job--feature .job__title {
+    font-size: clamp(1.5rem, 1.1rem + 1.4vw, 2.25rem);
+    line-height: var(--leading-tight);
+    font-weight: var(--font-weight-display);
+    letter-spacing: var(--tracking-tight);
+  }
+
+  .job--feature .job__cta {
+    margin-top: var(--spacing-2);
+    color: var(--color-text);
+  }
+
+  .job--feature:has(.job__link:hover) .job__cta :global(svg) {
+    translate: 2px 0;
+  }
+
+  /* Row: compact list item for filled positions */
+  .job--row {
+    padding-block: var(--spacing-6);
+    border-radius: var(--radius-lg);
+  }
+
+  .job--row .job__link {
+    gap: var(--spacing-2);
+  }
+
+  .job--row .job__title {
+    font-size: var(--font-size-lg);
+    line-height: var(--leading-snug);
+    max-width: 48rem;
+  }
+
+  @media (max-width: 900px) {
+    .job--feature {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .job__media {
+      aspect-ratio: 16 / 9;
+    }
+
+    .job--feature .job__body {
+      padding: var(--spacing-6) var(--spacing-4) var(--spacing-4);
+    }
+  }
+</style>

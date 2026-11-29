@@ -1,0 +1,122 @@
+---
+import { getEmDashCollection, getSiteSettings } from "emdash";
+
+import AboutCard from "../components/about-card.astro";
+import FaqList from "../components/faq-list.astro";
+import JobCard from "../components/job-card.astro";
+import Base from "../layouts/base.astro";
+import { DEFAULT_APPLY_EMAIL, getJobState, isCurrentJob } from "../lib/jobs";
+import { resolveBlogSiteIdentity } from "../utils/site-identity";
+
+const [{ entries: jobs, cacheHint }, settings] = await Promise.all([
+  getEmDashCollection("tjanster", {
+    orderBy: { published_at: "desc" },
+    limit: 100,
+  }),
+  getSiteSettings(),
+]);
+
+if (Astro.cache?.enabled) {
+  Astro.cache.set(cacheHint);
+}
+
+const { siteTitle, siteTagline } = resolveBlogSiteIdentity(settings);
+
+const currentJobs = jobs.filter((job) => isCurrentJob(getJobState(job.data)));
+
+const previousJobs = jobs.filter((job) => !isCurrentJob(getJobState(job.data)));
+---
+
+<Base title={siteTitle} description={siteTagline}>
+  <header class="band intro">
+    <div class="frame">
+      <p class="eyebrow">Personlig assistans · Sigtuna/Stockholm</p>
+      <h1 class="intro__title">{siteTitle}</h1>
+      <p class="intro__subtitle">{siteTagline}</p>
+    </div>
+  </header>
+
+  <section class="band section" aria-label="Om mig">
+    <div class="frame">
+      <AboutCard headingLevel={2} priority />
+    </div>
+  </section>
+
+  <section
+    class="band section"
+    id="lediga-tjanster"
+    aria-labelledby="current-jobs"
+  >
+    <div class="frame">
+      <div class="section-head">
+        <h2 id="current-jobs" class="section-head__title">
+          Lediga tjänster
+        </h2>
+      </div>
+      {currentJobs.length > 0 ? (
+        <div class="job-list">
+          {currentJobs.map((job) => (
+            <JobCard job={job} variant="feature" />
+          ))}
+        </div>
+      ) : (
+        <div class="empty-state">
+          <p class="empty-state__title">Inga lediga tjänster just nu</p>
+          <p class="empty-state__text">
+            Du är välkommen att skicka en spontanansökan med CV och ett
+            personligt brev.
+          </p>
+          <div class="empty-state__actions">
+            <a
+              href={`mailto:${DEFAULT_APPLY_EMAIL}?subject=${encodeURIComponent("Spontanansökan")}`}
+              class="btn"
+            >
+              Mejla {DEFAULT_APPLY_EMAIL}
+            </a>
+          </div>
+        </div>
+      )}
+    </div>
+  </section>
+
+  <FaqList />
+
+  {previousJobs.length > 0 && (
+    <section
+      class="band section previous"
+      id="tidigare-tjanster"
+      aria-labelledby="previous-jobs"
+    >
+      <div class="frame">
+        <div class="section-head">
+          <h2 id="previous-jobs" class="section-head__title">
+            Tidigare tjänster
+          </h2>
+        </div>
+        <ol class="previous__list">
+          {previousJobs.map((job) => (
+            <li>
+              <JobCard job={job} variant="row" />
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  )}
+</Base>
+
+<style>
+  .job-list {
+    display: grid;
+    gap: var(--spacing-6);
+  }
+
+  .previous__list {
+    list-style: none;
+    border-block-start: 1px solid var(--color-border);
+  }
+
+  .previous__list > li {
+    border-block-end: 1px solid var(--color-border);
+  }
+</style>

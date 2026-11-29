@@ -1,0 +1,773 @@
+---
+import {
+  decodeSlug,
+  getEmDashEntry,
+  getSeoMeta,
+  getSiteSettings,
+} from "emdash";
+import { Image, PortableText, WidgetArea } from "emdash/ui";
+
+import AboutCard from "../../components/about-card.astro";
+import ApplicationForm from "../../components/application-form.astro";
+import FaqList from "../../components/faq-list.astro";
+import JobStatus from "../../components/job-status.astro";
+import Base from "../../layouts/base.astro";
+import { isApplicationFormConfigured } from "../../lib/ansokningar/config";
+import {
+  getDeadlineNote,
+  getJobFacts,
+  mailtoHref,
+} from "../../lib/job-display";
+import {
+  buildBreadcrumbs,
+  buildJobPosting,
+  serializeJsonLd,
+} from "../../lib/job-jsonld";
+import {
+  DEFAULT_APPLY_EMAIL,
+  getJobState,
+  JOB_STATE_LABEL,
+  parseFieldDate,
+} from "../../lib/jobs";
+import { formatDate } from "../../utils/locale";
+import { resolveBlogSiteIdentity } from "../../utils/site-identity";
+
+import "../../styles/prose.css";
+
+const slug = decodeSlug(Astro.params.slug);
+
+if (!slug) {
+  return Astro.rewrite("/404");
+}
+
+const { entry: job, cacheHint } = await getEmDashEntry("tjanster", slug);
+
+if (!job) {
+  return Astro.rewrite("/404");
+}
+
+if (Astro.cache?.enabled) {
+  Astro.cache.set(cacheHint);
+}
+
+const { origin } = Astro.url;
+const path = `/tjanster/${job.id}`;
+const ogImageUrl = `${origin}/og/${job.id}.png`;
+
+const { siteTitle } = resolveBlogSiteIdentity(await getSiteSettings());
+
+const seo = getSeoMeta(job, {
+  siteTitle,
+  siteUrl: origin,
+  path,
+  defaultOgImage: ogImageUrl,
+});
+
+const { data } = job;
+const state = getJobState(data);
+const email = data.apply_email || DEFAULT_APPLY_EMAIL;
+const facts = getJobFacts(data);
+const deadlineNote = getDeadlineNote(state, data.deadline);
+
+const deadline = parseFieldDate(data.deadline);
+const datePosted = parseFieldDate(data.date_posted) ?? data.publishedAt ?? null;
+
+const showForm =
+  state === "open" &&
+  data.form_enabled === true &&
+  isApplicationFormConfigured();
+
+const applyHref = mailtoHref(email, `Ansökan: ${data.title}`);
+const spontaneousHref = mailtoHref(email, `Spontanansökan: ${data.title}`);
+const questionHref = mailtoHref(email, `Fråga om tjänsten: ${data.title}`);
+
+const primaryAction = {
+  open: { href: showForm ? "#ansok" : applyHref, label: "Ansök", ghost: false },
+  expired: {
+    href: spontaneousHref,
+    label: "Skicka spontanansökan",
+    ghost: false,
+  },
+  paused: { href: questionHref, label: "Ställ en fråga", ghost: true },
+  closed: null,
+}[state];
+
+const jsonLd = [
+  buildBreadcrumbs([
+    { name: "Lediga tjänster", url: `${origin}/` },
+    { name: data.title, url: `${origin}${path}` },
+  ]),
+  ...(state === "open"
+    ? [
+        buildJobPosting({
+          title: data.title,
+          excerpt: data.excerpt,
+          content: data.content,
+          location: data.location,
+          hours: data.hours,
+          percentage: data.percentage,
+          datePosted: datePosted ?? new Date(),
+          deadline,
+          url: `${origin}${path}`,
+          image: ogImageUrl,
+        }),
+      ]
+    : []),
+];
+
+const factRows = [
+  {
+    label: "Tjänstegrad",
+    value: data.percentage ? `${data.percentage} %` : null,
+  },
+  { label: "Arbetstider", value: data.hours },
+  { label: "Ort", value: data.location },
+  { label: "Anställningsform", value: data.employment_type },
+  {
+    label: "Publicerad",
+    value: datePosted ? formatDate(datePosted, "long") : null,
+  },
+  {
+    label: "Sista ansökningsdag",
+    value: deadline ? formatDate(deadline, "long") : null,
+  },
+].filter((row) => row.value);
+---
+
+<Base
+  title={seo.title}
+  pageTitle={seo.ogTitle}
+  description={seo.description ?? data.excerpt}
+  image={seo.ogImage}
+  canonical={seo.canonical}
+  robots={seo.robots}
+  modifiedTime={data.updatedAt.toISOString()}
+  content={{ collection: "tjanster", id: data.id, slug }}
+>
+  {jsonLd.map((schema) => (
+    <script type="application/ld+json" set:html={serializeJsonLd(schema)} />
+  ))}
+
+  <article class="job-page">
+    <header class="intro job-header">
+      <div class="frame">
+        <div class="job-header__inner">
+          <a href="/#lediga-tjanster" class="arrow-link back-link">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.75"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M19 12H5"></path>
+              <path d="m12 19-7-7 7-7"></path>
+            </svg>
+            Alla tjänster
+          </a>
+          <JobStatus state={state} label={JOB_STATE_LABEL[state]} />
+          <h1 class="intro__title job-header__title" {...job.edit.title}>
+            {data.title}
+          </h1>
+          {data.excerpt && (
+            <p class="intro__lead job-header__lead" {...job.edit.excerpt}>
+              {data.excerpt}
+            </p>
+          )}
+          <div class="job-header__meta">
+            {facts.length > 0 && (
+              <ul class="job-header__facts" aria-label="Fakta om tjänsten">
+                {facts.map((fact) => (
+                  <li>{fact}</li>
+                ))}
+              </ul>
+            )}
+            <p class="job-header__note">{deadlineNote}</p>
+            {primaryAction && (
+              <a
+                href={primaryAction.href}
+                class:list={["btn", primaryAction.ghost && "btn--ghost"]}
+              >
+                {primaryAction.label}
+              </a>
+            )}
+          </div>
+        </div>
+      </div>
+    </header>
+
+    {data.featured_image && (
+      <div class="band job-hero">
+        <div class="frame">
+          <div class="job-hero__media" {...job.edit.featured_image}>
+            <Image
+              image={data.featured_image}
+              sizes="(min-width: 1264px) 1136px, 92vw"
+              priority
+            />
+          </div>
+        </div>
+      </div>
+    )}
+
+    <div class="band section">
+      <div class="frame job-layout">
+        <div class="job-meta">
+          <dl class="job-facts">
+            {factRows.map((row) => (
+              <div class="job-fact">
+                <dt class="eyebrow">{row.label}</dt>
+                <dd>{row.value}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+
+        <div class="job-main">
+          <div class="prose" data-job-content {...job.edit.content}>
+            <PortableText value={data.content} />
+          </div>
+
+          <section class="apply" id="ansok" aria-labelledby="apply-title">
+            {state === "open" && (
+              <>
+                <h2 id="apply-title" class="apply__title">
+                  Så ansöker du
+                </h2>
+                <p class="apply__text">
+                  Skicka ditt CV och ett personligt brev där du berättar vem du
+                  är och varför du är intresserad. Urvalet sker löpande och
+                  tjänsten kan tillsättas före sista ansökningsdagen, så vänta
+                  inte.
+                </p>
+                {deadline && (
+                  <p class="apply__deadline">
+                    Sista ansökningsdag:{" "}
+                    <strong>{formatDate(deadline, "long")}</strong>
+                  </p>
+                )}
+                {showForm ? (
+                  <>
+                    <ApplicationForm slug={job.id} title={data.title} />
+                    <p class="apply__alt">
+                      Hellre mejl? Skicka din ansökan till{" "}
+                      <a href={applyHref}>{email}</a>.
+                    </p>
+                  </>
+                ) : (
+                  <div class="apply__actions">
+                    <a href={applyHref} class="btn">
+                      Mejla din ansökan
+                    </a>
+                    <span class="apply__email">{email}</span>
+                  </div>
+                )}
+              </>
+            )}
+            {state === "expired" && (
+              <>
+                <h2 id="apply-title" class="apply__title">
+                  Sista ansökningsdagen har passerat
+                </h2>
+                <p class="apply__text">
+                  Tjänsten är inte tillsatt än, och spontanansökningar är
+                  välkomna. Mejla ditt CV och ett personligt brev.
+                </p>
+                <div class="apply__actions">
+                  <a href={spontaneousHref} class="btn">
+                    Skicka spontanansökan
+                  </a>
+                  <span class="apply__email">{email}</span>
+                </div>
+              </>
+            )}
+            {state === "paused" && (
+              <>
+                <h2 id="apply-title" class="apply__title">
+                  Ansökningarna är pausade
+                </h2>
+                <p class="apply__text">
+                  Jag tar inte emot ansökningar till den här tjänsten just nu.
+                  Har du frågor går det bra att mejla.
+                </p>
+                <div class="apply__actions">
+                  <a href={questionHref} class="btn btn--ghost">
+                    Ställ en fråga
+                  </a>
+                  <span class="apply__email">{email}</span>
+                </div>
+              </>
+            )}
+            {state === "closed" && (
+              <>
+                <h2 id="apply-title" class="apply__title">
+                  Tjänsten är tillsatt
+                </h2>
+                <p class="apply__text">
+                  Tack till alla som sökte! Se{" "}
+                  <a href="/#lediga-tjanster">lediga tjänster</a> för aktuella
+                  annonser.
+                </p>
+              </>
+            )}
+          </section>
+        </div>
+
+        <div class="job-rail">
+          <aside class="apply-card" aria-labelledby="apply-card-title">
+            <h2 id="apply-card-title" class="eyebrow">
+              Ansökan
+            </h2>
+            <p class="apply-card__note">{deadlineNote}</p>
+            {primaryAction && (
+              <a
+                href={primaryAction.href}
+                class:list={["btn", primaryAction.ghost && "btn--ghost"]}
+              >
+                {primaryAction.label}
+              </a>
+            )}
+          </aside>
+
+          <nav class="toc" aria-labelledby="toc-title" hidden data-toc>
+            <h2 id="toc-title" class="eyebrow">
+              I annonsen
+            </h2>
+            <ol class="toc__list" data-toc-list></ol>
+          </nav>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <section class="band section" aria-label="Om anställningen">
+    <div class="frame job-extras">
+      <WidgetArea name="tjanst" class="job-extras__widgets" />
+      <AboutCard headingLevel={2} />
+    </div>
+  </section>
+
+  <FaqList />
+
+  <script>
+    const buildToc = () => {
+      const content = document.querySelector("[data-job-content]");
+      const toc = document.querySelector<HTMLElement>("[data-toc]");
+      const list = document.querySelector("[data-toc-list]");
+
+      if (!content || !toc || !list) {
+        return;
+      }
+
+      const headings = [
+        ...content.querySelectorAll<HTMLHeadingElement>("h2, h3"),
+      ];
+
+      toc.hidden = headings.length === 0;
+
+      if (headings.length === 0) {
+        return;
+      }
+
+      const links = new Map<Element, HTMLAnchorElement>();
+      const items = document.createDocumentFragment();
+
+      for (const [index, heading] of headings.entries()) {
+        if (!heading.id) {
+          heading.id = `rubrik-${index}`;
+        }
+
+        const item = document.createElement("li");
+        item.className =
+          heading.tagName === "H3"
+            ? "toc__item toc__item--nested"
+            : "toc__item";
+
+        const link = document.createElement("a");
+        link.href = `#${heading.id}`;
+        link.className = "toc__link";
+        link.textContent = heading.textContent;
+
+        item.replaceChildren(link);
+        items.append(item);
+        links.set(heading, link);
+      }
+
+      list.replaceChildren(items);
+
+      const setCurrent = (link: HTMLAnchorElement) => {
+        for (const other of links.values()) {
+          other.removeAttribute("aria-current");
+        }
+
+        link.setAttribute("aria-current", "true");
+      };
+
+      const first = links.values().next().value;
+
+      if (first) {
+        setCurrent(first);
+      }
+
+      const observer = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            const link = links.get(entry.target);
+
+            if (link && entry.isIntersecting) {
+              setCurrent(link);
+            }
+          }
+        },
+        { rootMargin: "-80px 0px -80% 0px" }
+      );
+
+      for (const heading of headings) {
+        observer.observe(heading);
+      }
+    };
+
+    buildToc();
+  </script>
+</Base>
+
+<style>
+  /* Header */
+  .job-header {
+    padding-block: clamp(2rem, 1.25rem + 3vw, 4rem)
+      clamp(2.5rem, 1.75rem + 2.5vw, 3.5rem);
+  }
+
+  .job-header__inner {
+    max-width: var(--content-width);
+    margin-inline: auto;
+  }
+
+  .back-link {
+    display: flex;
+    width: fit-content;
+    margin-block-end: clamp(2rem, 1.5rem + 2vw, 3rem);
+  }
+
+  .back-link:hover svg {
+    translate: -2px 0;
+  }
+
+  .job-header__title {
+    margin-block-start: var(--spacing-5);
+  }
+
+  .job-header__lead {
+    font-size: var(--font-size-xl);
+    line-height: var(--leading-normal);
+  }
+
+  .job-header__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-3) var(--spacing-5);
+    margin-block-start: var(--spacing-8);
+  }
+
+  .job-header__facts {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: var(--spacing-2);
+    list-style: none;
+    font-size: var(--font-size-sm);
+    color: var(--color-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .job-header__facts > :not(:last-child)::after {
+    content: "·";
+    content: "·" / "";
+    margin-inline-start: var(--spacing-2);
+  }
+
+  .job-header__note {
+    flex-basis: 100%;
+    font-size: var(--font-size-sm);
+    color: var(--color-text);
+  }
+
+  /* Featured image */
+  .job-hero {
+    padding-block: clamp(1rem, 0.5rem + 2vw, 2rem);
+  }
+
+  .job-hero__media {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 2 / 1;
+    border-radius: var(--radius-xl);
+    background: var(--color-fill);
+  }
+
+  .job-hero__media::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    outline: 1px solid var(--color-media-outline);
+    outline-offset: -1px;
+    pointer-events: none;
+  }
+
+  .job-hero__media :global(img) {
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* Body: one reading column; rails appear on wide screens */
+  .job-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--spacing-16);
+  }
+
+  .job-meta,
+  .job-rail {
+    display: none;
+  }
+
+  .job-main {
+    width: 100%;
+    max-width: var(--content-width);
+    margin-inline: auto;
+  }
+
+  .job-facts {
+    display: grid;
+    gap: var(--spacing-8);
+  }
+
+  .job-fact dt {
+    margin-block-end: var(--spacing-3);
+  }
+
+  .job-fact dd {
+    font-size: var(--font-size-sm);
+    color: var(--color-text);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Apply section, closing the article */
+  .apply {
+    margin-block-start: var(--spacing-16);
+    padding: clamp(1.25rem, 0.75rem + 2vw, 2rem);
+    border-radius: var(--radius-xl);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-card);
+  }
+
+  .apply__title {
+    font-size: var(--font-size-2xl);
+  }
+
+  .apply__text {
+    margin-block-start: var(--spacing-3);
+    line-height: var(--leading-relaxed);
+    color: var(--color-text-secondary);
+  }
+
+  .apply__deadline {
+    margin-block-start: var(--spacing-3);
+    font-size: var(--font-size-sm);
+  }
+
+  .apply__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-3) var(--spacing-4);
+    margin-block-start: var(--spacing-6);
+  }
+
+  .apply__email {
+    font-size: var(--font-size-sm);
+    color: var(--color-muted);
+  }
+
+  .apply__alt {
+    margin-block-start: var(--spacing-6);
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+  }
+
+  .apply > :global(form) {
+    margin-block-start: var(--spacing-8);
+  }
+
+  /* Right rail: apply summary and table of contents */
+  .apply-card {
+    display: grid;
+    justify-items: start;
+    gap: var(--spacing-3);
+    padding: var(--spacing-5);
+    border-radius: var(--radius-xl);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-card);
+  }
+
+  .apply-card__note {
+    font-size: var(--font-size-sm);
+    line-height: var(--leading-snug);
+    color: var(--color-text-secondary);
+  }
+
+  .apply-card .btn {
+    width: 100%;
+    white-space: normal;
+  }
+
+  .toc h2 {
+    margin-block-end: var(--spacing-4);
+  }
+
+  .toc__list {
+    list-style: none;
+    border-inline-start: 1px solid var(--color-border);
+  }
+
+  .toc :global(.toc__link) {
+    display: block;
+    margin-inline-start: -1px;
+    padding-block: 5px;
+    padding-inline: var(--spacing-3) 0;
+    border-inline-start: 2px solid transparent;
+    color: var(--color-muted);
+    font-size: var(--font-size-sm);
+    line-height: var(--leading-snug);
+    text-decoration: none;
+    transition:
+      color var(--transition-fast),
+      border-color var(--transition-fast);
+  }
+
+  .toc :global(.toc__item--nested .toc__link) {
+    padding-inline-start: var(--spacing-6);
+  }
+
+  .toc :global(.toc__link:hover) {
+    color: var(--color-text);
+  }
+
+  .toc :global(.toc__link[aria-current="true"]) {
+    border-inline-start-color: var(--color-text);
+    color: var(--color-text);
+  }
+
+  @media (min-width: 1100px) {
+    .job-header__inner {
+      max-width: none;
+    }
+
+    .job-header__meta {
+      display: none;
+    }
+
+    .job-layout {
+      grid-template-columns:
+        minmax(9rem, var(--meta-col-width))
+        minmax(36rem, var(--content-width))
+        minmax(10rem, var(--gutter-width));
+      align-items: start;
+      justify-content: space-between;
+      gap: var(--spacing-10) clamp(1.5rem, 1rem + 1.5vw, 2.25rem);
+    }
+
+    .job-meta,
+    .job-rail {
+      position: sticky;
+      top: calc(var(--nav-height) + var(--spacing-8));
+    }
+
+    .job-meta {
+      display: block;
+    }
+
+    .job-main {
+      max-width: none;
+    }
+
+    .job-rail {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--spacing-10);
+      max-height: calc(100dvh - var(--nav-height) - var(--spacing-16));
+      margin: calc(-1 * var(--spacing-1));
+      padding: var(--spacing-1);
+      overflow-y: auto;
+      scrollbar-width: thin;
+    }
+
+    .toc[hidden] {
+      display: none;
+    }
+  }
+
+  /* Shared blocks: employer, employment requirements, about */
+  .job-extras {
+    display: grid;
+    gap: var(--spacing-6);
+  }
+
+  .job-extras :global(.job-extras__widgets) {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+    gap: var(--spacing-6);
+  }
+
+  .job-extras :global(.widget) {
+    padding: clamp(1.25rem, 0.75rem + 2vw, 2rem);
+    border-radius: var(--radius-xl);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-card);
+  }
+
+  .job-extras :global(.widget__title) {
+    margin-block-end: var(--spacing-4);
+    font-family: var(--font-mono);
+    font-size: var(--font-size-label);
+    font-weight: 500;
+    line-height: var(--leading-snug);
+    letter-spacing: var(--tracking-wider);
+    text-transform: uppercase;
+    color: var(--color-muted);
+  }
+
+  .job-extras :global(.widget__content) {
+    display: grid;
+    gap: var(--spacing-3);
+    font-size: var(--font-size-sm);
+    line-height: var(--leading-relaxed);
+    color: var(--color-text-secondary);
+  }
+
+  .job-extras :global(.widget__content ul) {
+    display: grid;
+    gap: var(--spacing-1);
+    padding-inline-start: var(--spacing-5);
+  }
+
+  .job-extras :global(.widget__content strong) {
+    color: var(--color-text);
+  }
+
+  @media (max-width: 720px) {
+    .job-header__lead {
+      font-size: var(--font-size-lg);
+    }
+
+    .job-hero__media {
+      aspect-ratio: 16 / 9;
+      border-radius: var(--radius-lg);
+    }
+  }
+</style>
