@@ -1,0 +1,413 @@
+---
+import { getTurnstileSiteKey } from "../lib/ansokningar/config";
+import {
+  ALLOWED_EXTENSIONS,
+  MAX_EMAIL_LENGTH,
+  MAX_FILE_SIZE,
+  MAX_FILES,
+  MAX_NAME_LENGTH,
+  MAX_PHONE_LENGTH,
+} from "../lib/ansokningar/constants";
+
+interface Props {
+  slug: string;
+  title: string;
+}
+
+const { slug, title } = Astro.props;
+const siteKey = getTurnstileSiteKey();
+const id = `ansokan-${slug}`;
+
+const accept = [
+  ...ALLOWED_EXTENSIONS,
+  "application/pdf",
+  "application/msword",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+].join(",");
+---
+
+<div class="application">
+  <form
+    class="application__form"
+    action="/api/ansokan"
+    method="post"
+    enctype="multipart/form-data"
+    aria-label={`Ansök till ${title}`}
+    data-application-form
+  >
+    <input type="hidden" name="tjanst" value={slug} />
+
+    <div class="field">
+      <label class="field__label" for={`${id}-namn`}>
+        Namn
+      </label>
+      <input
+        class="field__input"
+        id={`${id}-namn`}
+        name="namn"
+        type="text"
+        autocomplete="name"
+        maxlength={MAX_NAME_LENGTH}
+        required
+      />
+    </div>
+
+    <div class="field">
+      <label class="field__label" for={`${id}-epost`}>
+        E-post
+      </label>
+      <input
+        class="field__input"
+        id={`${id}-epost`}
+        name="epost"
+        type="email"
+        autocomplete="email"
+        maxlength={MAX_EMAIL_LENGTH}
+        required
+      />
+    </div>
+
+    <div class="field">
+      <label class="field__label" for={`${id}-telefon`}>
+        Telefon
+      </label>
+      <input
+        class="field__input"
+        id={`${id}-telefon`}
+        name="telefon"
+        type="tel"
+        autocomplete="tel"
+        maxlength={MAX_PHONE_LENGTH}
+        required
+      />
+    </div>
+
+    <div class="field">
+      <label class="field__label" for={`${id}-filer`}>
+        CV och personligt brev
+      </label>
+      <input
+        class="field__input field__input--file"
+        id={`${id}-filer`}
+        name="filer"
+        type="file"
+        accept={accept}
+        aria-describedby={`${id}-filer-hint`}
+        multiple
+        required
+      />
+      <p class="field__hint" id={`${id}-filer-hint`}>
+        PDF, DOC eller DOCX. Högst {MAX_FILES} filer och 5 MB per fil.
+      </p>
+    </div>
+
+    <label class="consent">
+      <input type="checkbox" name="samtycke" required />
+      <span>
+        Jag har läst{" "}
+        <a href="/sidor/integritetspolicy" target="_blank" rel="noopener">
+          hur mina uppgifter hanteras
+        </a>
+      </span>
+    </label>
+
+    <div
+      class="cf-turnstile"
+      data-sitekey={siteKey}
+      data-language="sv"
+      data-theme="auto"
+      data-size="flexible"
+    ></div>
+
+    <p class="application__error" role="alert" data-error></p>
+
+    <div>
+      <button
+        class="btn"
+        type="submit"
+        data-max-files={MAX_FILES}
+        data-max-size={MAX_FILE_SIZE}
+      >
+        Skicka ansökan
+      </button>
+    </div>
+  </form>
+
+  <div class="application__success" tabindex="-1" hidden data-success>
+    <p class="eyebrow">Ansökan skickad</p>
+    <p class="application__success-text">Tack! Din ansökan är skickad.</p>
+  </div>
+</div>
+
+<script
+  is:inline
+  src="https://challenges.cloudflare.com/turnstile/v0/api.js"
+  async
+  defer
+></script>
+
+<script>
+  import { ALLOWED_EXTENSIONS } from "../lib/ansokningar/constants";
+
+  declare global {
+    interface Window {
+      turnstile?: { reset: (widget?: HTMLElement) => void };
+    }
+  }
+
+  const SUBMIT_LABEL = "Skicka ansökan";
+  const PENDING_LABEL = "Skickar…";
+  const FALLBACK_ERROR = "Något gick fel. Försök igen senare.";
+
+  const checkFiles = (
+    files: FileList | null,
+    maxFiles: number,
+    maxSize: number
+  ) => {
+    const list = [...(files ?? [])];
+
+    if (list.length === 0) {
+      return "Bifoga ditt CV och personliga brev.";
+    }
+
+    if (list.length > maxFiles) {
+      return `Du kan bifoga högst ${maxFiles} filer.`;
+    }
+
+    for (const file of list) {
+      const name = file.name.toLowerCase();
+
+      if (!ALLOWED_EXTENSIONS.some((extension) => name.endsWith(extension))) {
+        return `${file.name} går inte att ta emot. Endast PDF, DOC och DOCX godkänns.`;
+      }
+
+      if (file.size > maxSize) {
+        return `${file.name} är större än 5 MB.`;
+      }
+    }
+
+    return null;
+  };
+
+  const readError = async (response: Response) => {
+    try {
+      const body: { error?: string } = await response.json();
+
+      return body.error ?? FALLBACK_ERROR;
+    } catch {
+      return FALLBACK_ERROR;
+    }
+  };
+
+  for (const form of document.querySelectorAll<HTMLFormElement>(
+    "[data-application-form]"
+  )) {
+    const root = form.parentElement;
+    const errorEl = form.querySelector<HTMLElement>("[data-error]");
+    const success = root?.querySelector<HTMLElement>("[data-success]");
+
+    const button = form.querySelector<HTMLButtonElement>(
+      'button[type="submit"]'
+    );
+
+    const fileInput = form.querySelector<HTMLInputElement>(
+      'input[name="filer"]'
+    );
+
+    const widget = form.querySelector<HTMLElement>(".cf-turnstile");
+
+    if (!errorEl || !success || !button || !fileInput) {
+      continue;
+    }
+
+    const showError = (message: string) => {
+      errorEl.textContent = message;
+    };
+
+    fileInput.addEventListener("change", () => {
+      showError(
+        checkFiles(
+          fileInput.files,
+          Number(button.dataset.maxFiles),
+          Number(button.dataset.maxSize)
+        ) ?? ""
+      );
+    });
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      showError("");
+
+      const fileError = checkFiles(
+        fileInput.files,
+        Number(button.dataset.maxFiles),
+        Number(button.dataset.maxSize)
+      );
+
+      if (fileError) {
+        showError(fileError);
+        fileInput.focus();
+
+        return;
+      }
+
+      const data = new FormData(form);
+
+      if (!data.get("cf-turnstile-response")) {
+        showError("Vänta tills verifieringen är klar och försök igen.");
+
+        return;
+      }
+
+      button.disabled = true;
+      button.setAttribute("aria-busy", "true");
+      button.textContent = PENDING_LABEL;
+
+      try {
+        const response = await fetch(form.action, {
+          method: "POST",
+          body: data,
+          headers: { Accept: "application/json" },
+        });
+
+        if (response.ok) {
+          form.hidden = true;
+          success.hidden = false;
+          success.focus();
+
+          return;
+        }
+
+        showError(await readError(response));
+      } catch {
+        showError(
+          "Ansökan kunde inte skickas. Kontrollera din anslutning och försök igen."
+        );
+      }
+
+      // WARNING: Turnstile tokens are single use; reset before the next attempt.
+      window.turnstile?.reset(widget ?? undefined);
+      button.disabled = false;
+      button.removeAttribute("aria-busy");
+      button.textContent = SUBMIT_LABEL;
+    });
+  }
+</script>
+
+<style>
+  .application__form,
+  .application__success {
+    display: grid;
+    gap: var(--spacing-5);
+    padding: var(--spacing-6);
+    border-radius: var(--radius-xl);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-card);
+  }
+
+  .application__form[hidden],
+  .application__success[hidden] {
+    display: none;
+  }
+
+  .field {
+    display: grid;
+    gap: var(--spacing-2);
+  }
+
+  .field__label {
+    font-size: var(--font-size-sm);
+    font-weight: 500;
+  }
+
+  .field__input {
+    width: 100%;
+    min-height: 2.5rem;
+    padding: var(--spacing-2) var(--spacing-3);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+    color: var(--color-text);
+    font: inherit;
+    font-size: var(--font-size-base);
+    transition:
+      border-color var(--transition-fast),
+      box-shadow var(--transition-fast);
+  }
+
+  .field__input:hover {
+    border-color: var(--color-border-strong);
+  }
+
+  /* Transparent rather than none so forced-colors mode still draws a ring */
+  .field__input:focus-visible {
+    outline: 2px solid transparent;
+    border-color: var(--color-muted);
+    box-shadow: 0 0 0 3px var(--color-brand-ring);
+  }
+
+  .field__input--file {
+    font-size: var(--font-size-sm);
+    cursor: pointer;
+  }
+
+  .field__input--file::file-selector-button {
+    margin-inline-end: var(--spacing-3);
+    padding: var(--spacing-1) var(--spacing-3);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-full);
+    background: var(--color-fill);
+    color: var(--color-text);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .field__hint {
+    color: var(--color-muted);
+    font-size: var(--font-size-xs);
+  }
+
+  .consent {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--spacing-2);
+    font-size: var(--font-size-sm);
+  }
+
+  .consent input {
+    flex-shrink: 0;
+    width: 1rem;
+    height: 1rem;
+    margin-top: 0.15em;
+    accent-color: var(--color-brand);
+  }
+
+  .consent a {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .application__error {
+    font-size: var(--font-size-sm);
+    font-weight: 500;
+  }
+
+  .application__error:empty {
+    display: none;
+  }
+
+  .application__success:focus {
+    outline: 2px solid transparent;
+  }
+
+  .application__success-text {
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-heading);
+  }
+
+  .btn[disabled] {
+    opacity: 0.6;
+    cursor: progress;
+  }
+</style>
