@@ -6,8 +6,8 @@ import { escapeHtml } from "../utils/escape-html";
 
 const HIRING_ORGANIZATION = {
   "@type": "Organization",
-  name: "God Omsorg",
-  sameAs: "https://godomsorg.se",
+  name: "ENKV assistans AB",
+  sameAs: "https://enkv.se",
 } as const;
 
 const FULL_TIME_THRESHOLD = 80;
