@@ -25,15 +25,26 @@ Lediga tjänster som personlig assistent åt Johnie Hjelm. Built with [EmDash](h
 
 ## Infrastructure
 
+Two Workers in the Cloudflare account "Crip", configured in `wrangler.jsonc`:
+
+| Environment | Worker | URL | Database | Buckets |
+| --- | --- | --- | --- | --- |
+| Production | `jobb` | https://jobb.johnie.se | `jobb-db` | `jobb-media`, `jobb-ansokningar` |
+| Preview | `jobb-preview` | https://jobb-preview.crip.workers.dev | `jobb-db-preview` | `jobb-media-preview`, `jobb-ansokningar-preview` |
+
+The databases and buckets are in the EU jurisdiction. Production is served on the custom domain only (`workers_dev` is off): EmDash records the origin the setup wizard runs on, and passkeys only work on that host.
+
 | Binding              | What                                            |
 | -------------------- | ----------------------------------------------- |
 | `DB`                 | D1, EmDash content                              |
-| `MEDIA`              | R2, public media library                        |
-| `APPLICATIONS`       | R2 `jobb-ansokningar`, private, applications    |
+| `MEDIA`              | R2, media library, served through the Worker    |
+| `APPLICATIONS`       | R2, private, applications                       |
 | `APPLICATION_EMAIL`  | `send_email`, notifications to `jobb@johnie.se` |
 | `APPLY_RATE_LIMITER` | Rate limiting for `/api/ansokan`                |
+| `EMDASH_ROOMS`       | Durable Object for co-editing rooms             |
+| `SESSION`, `IMAGES`  | Added by the Astro Cloudflare adapter           |
 
-Secrets and variables: `EMDASH_ENCRYPTION_KEY`, `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` (see `.env.example`). Without both Turnstile keys the upload form is hidden and postings fall back to email.
+`TURNSTILE_SITE_KEY` is a variable in `wrangler.jsonc`, one Turnstile widget per environment. `EMDASH_ENCRYPTION_KEY` and `TURNSTILE_SECRET_KEY` are Worker secrets; a copy of each encryption key is in the macOS Keychain as "jobb EMDASH_ENCRYPTION_KEY (production)" and "(preview)". A D1 backup can't decrypt plugin secrets without it. Without both Turnstile keys the upload form is hidden and postings fall back to email.
 
 ## Local development
 
@@ -43,19 +54,24 @@ pnpm install
 pnpm dev
 ```
 
-Open http://localhost:4321/_emdash/admin and complete the setup wizard. EmDash runs the migrations and applies `seed/seed.json` on an empty database.
+Open http://localhost:4321/_emdash/admin and complete the setup wizard. EmDash runs the migrations and applies `seed/seed.json` on an empty database. Values in `.env` override the `vars` in `wrangler.jsonc`.
 
 ## Deploying
 
 ```bash
-pnpm wrangler login
-pnpm wrangler r2 bucket create jobb-ansokningar
-pnpm wrangler secret put TURNSTILE_SECRET_KEY
-pnpm wrangler secret put EMDASH_ENCRYPTION_KEY
-pnpm deploy
+pnpm run deploy           # production, jobb.johnie.se
+pnpm run deploy:preview   # preview, jobb-preview.crip.workers.dev
 ```
 
-Before the first deploy:
+Use `pnpm run`: `pnpm deploy` is a built-in pnpm command. The preview is selected at build time (`CLOUDFLARE_ENV=preview`), and `wrangler deploy` uploads whatever was built last, so always deploy through these scripts.
 
-- Create a Turnstile widget for `jobb.johnie.se` and set `TURNSTILE_SITE_KEY` as a variable.
-- Enable Email Routing on `johnie.se` and verify `jobb@johnie.se` as a destination address; notifications are sent from `noreply@johnie.se`.
+Migrations run on the first request after a deploy. A new database shows the setup wizard, and the first person to finish it becomes the administrator, so finish setup right after the first deploy of each environment. The site then starts hidden from search engines until it goes live in the admin settings.
+
+Secrets, with the Worker named explicitly (after a build, Wrangler otherwise reads the built config):
+
+```bash
+pnpm wrangler secret put TURNSTILE_SECRET_KEY --name jobb
+pnpm wrangler secret put TURNSTILE_SECRET_KEY --name jobb-preview
+```
+
+Notifications are sent from `noreply@johnie.se` through Email Routing on `johnie.se`; `jobb@johnie.se` must stay a verified destination address.
