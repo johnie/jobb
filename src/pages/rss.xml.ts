@@ -27,7 +27,7 @@ const escapeXml = (value: string) => {
 export const GET: APIRoute = async ({ site, url }) => {
   const siteUrl = site ?? new URL(url.origin);
 
-  const { siteTitle, siteTagline } = resolveBlogSiteIdentity(
+  const { documentTitle, siteTagline } = resolveBlogSiteIdentity(
     await getSiteSettings()
   );
 
@@ -66,7 +66,7 @@ export const GET: APIRoute = async ({ site, url }) => {
   const rss = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
-    <title>${escapeXml(siteTitle)}</title>
+    <title>${escapeXml(documentTitle)}</title>
     <description>${escapeXml(siteTagline)}</description>
 	<link>${siteUrl.href}</link>
 	<atom:link href="${new URL("/rss.xml", siteUrl).href}" rel="self" type="application/rss+xml"/>

@@ -58,14 +58,13 @@ if (Astro.cache?.enabled) {
   Astro.cache.set(menuResult.cacheHint);
 }
 
-const { siteTitle, siteLogo } = resolveBlogSiteIdentity(settingsResult.data);
+const { siteTitle, documentTitle, siteLogo, hasCustomFavicon } =
+  resolveBlogSiteIdentity(settingsResult.data);
 
 const titleIncludesSiteName =
-  title === siteTitle ||
-  title.endsWith(` | ${siteTitle}`) ||
-  title.endsWith(` — ${siteTitle}`);
+  title === documentTitle || title.endsWith(` | ${documentTitle}`);
 
-const fullTitle = titleIncludesSiteName ? title : `${title} — ${siteTitle}`;
+const fullTitle = titleIncludesSiteName ? title : `${title} | ${documentTitle}`;
 
 const menu = menuResult.data;
 const menuItems = menu?.items ?? [];
@@ -82,7 +81,7 @@ const pageCtx = createPublicPageContext({
   content,
   seo: { ogImage: image, robots },
   articleMeta: { publishedTime, modifiedTime, author },
-  siteName: siteTitle,
+  siteName: documentTitle,
 });
 
 const isLoggedIn = !!Astro.locals.user;

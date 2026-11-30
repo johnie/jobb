@@ -74,7 +74,7 @@ The posting with slug `spontanansokan` (`SPONTANEOUS_SLUG` in `src/lib/jobs.ts`)
 
 Applications live in the private R2 bucket `APPLICATIONS` under `ansokningar/<id>/`. The native plugin in `src/plugins/ansokningar.ts` lists them in the admin (Block Kit page "Ansökningar") and deletes them after the configured number of months (default 6) with a daily cron. Never put applicant files in the public `MEDIA` bucket.
 
-Site settings have `title` and `tagline`. The title renders in the header and the footer; the tagline is the start page's meta description and the RSS feed's description, and isn't shown on the page. The start page hero doesn't use either: its heading, lead and facts list (employer, experience, age, response time) are written in `src/pages/index.astro`, and the eyebrow counts the open postings. Keep the facts in step with the `tjanst` widget area and the FAQ.
+Site settings have `title` and `tagline`. The title renders in the header and the footer; the browser tab, share metadata and RSS feed use it with Johnie's name appended (`documentTitle` from `resolveBlogSiteIdentity()`: "Jobb | Johnie Hjelm", pages as "Sida | Jobb | Johnie Hjelm"). The tagline is the start page's meta description and the RSS feed's description, and isn't shown on the page. The start page hero doesn't use either: its heading, lead and facts list (employer, experience, age, response time) are written in `src/pages/index.astro`, and the eyebrow counts the open postings. Keep the facts in step with the `tjanst` widget area and the FAQ.
 
 ## Visual character
 

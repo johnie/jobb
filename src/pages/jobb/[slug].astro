@@ -58,10 +58,10 @@ const { origin } = Astro.url;
 const path = `/jobb/${job.id}`;
 const ogImageUrl = `${origin}/og/${job.id}.png`;
 
-const { siteTitle } = resolveBlogSiteIdentity(await getSiteSettings());
+const { documentTitle } = resolveBlogSiteIdentity(await getSiteSettings());
 
 const seo = getSeoMeta(job, {
-  siteTitle,
+  siteTitle: documentTitle,
   siteUrl: origin,
   path,
   defaultOgImage: ogImageUrl,

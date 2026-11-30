@@ -30,10 +30,10 @@ if (Astro.cache?.enabled) {
   Astro.cache.set(cacheHint);
 }
 
-const { siteTitle } = resolveBlogSiteIdentity(await getSiteSettings());
+const { documentTitle } = resolveBlogSiteIdentity(await getSiteSettings());
 
 const seo = getSeoMeta(page, {
-  siteTitle,
+  siteTitle: documentTitle,
   siteUrl: Astro.url.origin,
   path: Astro.url.pathname.replace(/\/$/u, ""),
 });

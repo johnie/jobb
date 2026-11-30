@@ -14,6 +14,8 @@ export interface BlogSiteIdentitySettings {
 
 const DEFAULT_SITE_TITLE = "Jobb";
 
+const SITE_OWNER = "Johnie Hjelm";
+
 const DEFAULT_SITE_TAGLINE =
   "Jobba med mig, Johnie, som min personliga assistent";
 
@@ -21,10 +23,13 @@ export const resolveBlogSiteIdentity = (
   settings?: BlogSiteIdentitySettings
 ) => {
   const logo = settings?.logo;
+  const siteTitle = settings?.title ?? DEFAULT_SITE_TITLE;
 
   return {
-    siteTitle: settings?.title ?? DEFAULT_SITE_TITLE,
+    siteTitle,
+    documentTitle: `${siteTitle} | ${SITE_OWNER}`,
     siteTagline: settings?.tagline ?? DEFAULT_SITE_TAGLINE,
     siteLogo: logo && (logo.url ?? "") !== "" ? logo : null,
+    hasCustomFavicon: (settings?.favicon?.url ?? "") !== "",
   };
 };

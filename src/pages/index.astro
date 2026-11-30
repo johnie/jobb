@@ -26,7 +26,7 @@ if (Astro.cache?.enabled) {
   Astro.cache.set(cacheHint);
 }
 
-const { siteTitle, siteTagline } = resolveBlogSiteIdentity(settings);
+const { documentTitle, siteTagline } = resolveBlogSiteIdentity(settings);
 
 const currentJobs = jobs.filter((job) => isCurrentJob(getJobState(job.data)));
 
@@ -70,7 +70,7 @@ const facts = [
 ];
 ---
 
-<Base title={siteTitle} description={siteTagline}>
+<Base title={documentTitle} description={siteTagline}>
   <header class="band intro">
     <div class="frame hero">
       <div class="hero__text">
