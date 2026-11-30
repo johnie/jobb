@@ -137,6 +137,14 @@ const year = new Date().getFullYear();
       title={`${siteTitle}: lediga tjänster`}
       href="/rss.xml"
     />
+    {!hasCustomFavicon && (
+      <link
+        id="favicon"
+        rel="icon"
+        type="image/svg+xml"
+        href="/favicon/light.svg"
+      />
+    )}
     <script is:inline>
       (() => {
         const row = document.cookie
@@ -147,6 +155,12 @@ const year = new Date().getFullYear();
 
         if (theme === "dark" || theme === "system") {
           document.documentElement.classList.add(theme);
+
+          const favicon = document.querySelector("#favicon");
+
+          if (favicon) {
+            favicon.href = `/favicon/${theme}.svg`;
+          }
         }
       })();
     </script>
@@ -399,6 +413,8 @@ const year = new Date().getFullYear();
 
       const root = document.documentElement;
 
+      const favicon = document.querySelector<HTMLLinkElement>("#favicon");
+
       const themeCookies = Cookies.withAttributes({
         path: "/",
         sameSite: "lax",
@@ -421,6 +437,13 @@ const year = new Date().getFullYear();
         } else {
           themeCookies.set("theme", theme, { expires: 365 });
           root.classList.add(theme);
+        }
+
+        if (favicon) {
+          const iconTheme =
+            theme === "dark" || theme === "system" ? theme : "light";
+
+          favicon.href = `/favicon/${iconTheme}.svg`;
         }
 
         updateActiveBtn(theme);

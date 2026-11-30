@@ -76,6 +76,8 @@ Applications live in the private R2 bucket `APPLICATIONS` under `ansokningar/<id
 
 Site settings have `title` and `tagline`. The title renders in the header and the footer; the browser tab, share metadata and RSS feed use it with Johnie's name appended (`documentTitle` from `resolveBlogSiteIdentity()`: "Jobb | Johnie Hjelm", pages as "Sida | Jobb | Johnie Hjelm"). The tagline is the start page's meta description and the RSS feed's description, and isn't shown on the page. The start page hero doesn't use either: its heading, lead and facts list (employer, experience, age, response time) are written in `src/pages/index.astro`, and the eyebrow counts the open postings. Keep the facts in step with the `tjanst` widget area and the FAQ.
 
+The favicon is Johnie's mark in ink on a square paper tile, generated from `src/lib/logo.ts` by `src/lib/favicon.ts` and prerendered as `/favicon/light.svg`, `/favicon/dark.svg` and `/favicon/system.svg` (the last follows the OS with `prefers-color-scheme`). `base.astro` swaps the `#favicon` link to match the theme switcher, both on load and on click. A favicon uploaded in the site settings replaces it.
+
 ## Visual character
 
 The palette is paper and ink: a warm paper canvas (`--color-bg`, `#f3efe6`), slightly lighter paper surfaces (`--color-surface`), tan hairlines (`--color-border`), and warm near-black ink. `--color-brand` is ink too -- it drives buttons, links, and focus rings. The palette lives in `src/styles/theme.css`.
