@@ -7,7 +7,7 @@ Lediga tjänster som personlig assistent åt Johnie Hjelm. Built with [EmDash](h
 - Job postings (`tjanster`) with status (öppen / pausad / tillsatt), deadline, facts and a per-posting switch for the upload form
 - Apply by email, or through an upload form (CV and cover letter) protected by Turnstile and a rate limit
 - Applications stored in a private R2 bucket, listed in the admin under **Ansökningar**, and deleted automatically after 6 months
-- Shared blocks under every posting: the employer (God Omsorg), what's required at hiring, and "Om mig"
+- Shared blocks under every posting: the employer (ENKV assistans), what's required at hiring, and "Om mig"
 - FAQ, RSS for open postings, generated share images, JobPosting JSON-LD for Google Jobs, sitemap and robots.txt
 
 ## Pages
@@ -15,8 +15,8 @@ Lediga tjänster som personlig assistent åt Johnie Hjelm. Built with [EmDash](h
 | Page               | Route                          |
 | ------------------ | ------------------------------ |
 | Start              | `/`                            |
-| Job posting        | `/tjanster/:slug`              |
-| Static pages       | `/sidor/:slug`                 |
+| Job posting        | `/jobb/:slug`                  |
+| Static pages       | `/:slug`                       |
 | Share image        | `/og/:slug.png`                |
 | RSS                | `/rss.xml`                     |
 | Application upload | `POST /api/ansokan`            |
