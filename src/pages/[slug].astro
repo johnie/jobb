@@ -1,0 +1,137 @@
+---
+import {
+  getEmDashEntry,
+  getSeoMeta,
+  decodeSlug,
+  getSiteSettings,
+} from "emdash";
+import { Image, PortableText } from "emdash/ui";
+
+import AboutPage from "../components/about-page.astro";
+import Base from "../layouts/base.astro";
+import { ABOUT_LABEL, ABOUT_SLUG } from "../lib/about";
+import { resolveBlogSiteIdentity } from "../utils/site-identity";
+
+import "../styles/prose.css";
+
+const slug = decodeSlug(Astro.params.slug);
+
+if (!slug) {
+  return Astro.rewrite("/404");
+}
+
+const { entry: page, cacheHint } = await getEmDashEntry("pages", slug);
+
+if (!page) {
+  return Astro.rewrite("/404");
+}
+
+if (Astro.cache?.enabled) {
+  Astro.cache.set(cacheHint);
+}
+
+const { siteTitle } = resolveBlogSiteIdentity(await getSiteSettings());
+
+const seo = getSeoMeta(page, {
+  siteTitle,
+  siteUrl: Astro.url.origin,
+  path: Astro.url.pathname.replace(/\/$/u, ""),
+});
+
+const crumbLabel = page.id === ABOUT_SLUG ? ABOUT_LABEL : page.data.title;
+---
+
+<Base
+  title={seo.title}
+  pageTitle={seo.ogTitle}
+  description={seo.description ?? page.data.excerpt}
+  canonical={seo.canonical}
+  robots={seo.robots}
+  content={{ collection: "pages", id: page.data.id, slug }}
+  crumbs={[{ label: crumbLabel, href: `/${page.id}` }]}
+>
+  {page.id === ABOUT_SLUG ? (
+    <AboutPage page={page} />
+  ) : (
+    <article class="page">
+      <header class="intro page__header">
+        <div class="frame">
+          <h1 class="intro__title" {...page.edit.title}>
+            {page.data.title}
+          </h1>
+          {page.data.excerpt && (
+            <p class="intro__lead" {...page.edit.excerpt}>
+              {page.data.excerpt}
+            </p>
+          )}
+        </div>
+      </header>
+
+      {page.data.featured_image && (
+        <div class="band page__hero">
+          <div class="frame">
+            <div class="page__media" {...page.edit.featured_image}>
+              <Image
+                image={page.data.featured_image}
+                sizes="(min-width: 1264px) 1136px, 92vw"
+                priority
+              />
+            </div>
+          </div>
+        </div>
+      )}
+
+      <div class="band section">
+        <div class="frame">
+          <div class="prose" {...page.edit.content}>
+            <PortableText value={page.data.content} />
+          </div>
+        </div>
+      </div>
+    </article>
+  )}
+</Base>
+
+<style>
+  .page__header {
+    padding-block: clamp(2rem, 1.25rem + 3vw, 4rem)
+      clamp(2.5rem, 1.75rem + 2.5vw, 3.5rem);
+  }
+
+  .page__hero {
+    padding-block: clamp(1rem, 0.5rem + 2vw, 2rem);
+  }
+
+  .page__media {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 2 / 1;
+    border-radius: var(--radius-xl);
+    background: var(--color-fill);
+  }
+
+  .page__media::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    outline: 1px solid var(--color-media-outline);
+    outline-offset: -1px;
+    pointer-events: none;
+  }
+
+  .page__media :global(img) {
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    object-fit: cover;
+  }
+
+  @media (max-width: 640px) {
+    .page__media {
+      aspect-ratio: 16 / 9;
+      border-radius: var(--radius-lg);
+    }
+  }
+</style>

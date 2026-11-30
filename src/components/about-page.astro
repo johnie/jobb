@@ -1,0 +1,205 @@
+---
+import type { ContentEntry, InferCollectionData } from "emdash";
+
+import { PortableText } from "emdash/ui";
+
+import { ABOUT_LABEL } from "../lib/about";
+import { DEFAULT_APPLY_EMAIL } from "../lib/jobs";
+import AboutPortrait from "./about-portrait.astro";
+
+interface Props {
+  page: ContentEntry<InferCollectionData<"pages">>;
+}
+
+const { page } = Astro.props;
+---
+
+<header class="band about-hero">
+  <div class="frame about-hero__grid">
+    <div class="about-hero__text">
+      <p class="eyebrow">{ABOUT_LABEL}</p>
+      <h1 class="about-hero__title" {...page.edit.title}>
+        {page.data.title}
+      </h1>
+      {page.data.excerpt && (
+        <p class="about-hero__lead" {...page.edit.excerpt}>
+          {page.data.excerpt}
+        </p>
+      )}
+      <div class="about-hero__actions">
+        <a href="/#lediga-tjanster" class="btn">
+          Se lediga tjänster
+        </a>
+        <a href={`mailto:${DEFAULT_APPLY_EMAIL}`} class="btn btn--ghost">
+          Mejla mig
+        </a>
+      </div>
+    </div>
+    <div class="about-hero__figure">
+      <AboutPortrait sizes="(min-width: 960px) 420px, 75vw" priority />
+    </div>
+  </div>
+</header>
+
+<section class="band section" aria-label="Min historia">
+  <div class="frame">
+    <div class="prose about-story" {...page.edit.content}>
+      <PortableText value={page.data.content} />
+    </div>
+  </div>
+</section>
+
+<section class="band section" aria-labelledby="about-next-title">
+  <div class="frame about-next">
+    <div class="about-next__text">
+      <p class="eyebrow">Nästa kapitel</p>
+      <h2 id="about-next-title" class="about-next__title">
+        Vill du följa med?
+      </h2>
+      <p class="about-next__lead">
+        Du behöver ingen erfarenhet. Det viktigaste är att vi trivs ihop, resten
+        lär du dig på plats.
+      </p>
+    </div>
+    <div class="about-next__actions">
+      <a href="/#lediga-tjanster" class="btn">
+        Se lediga tjänster
+      </a>
+      <a href={`mailto:${DEFAULT_APPLY_EMAIL}`} class="btn btn--ghost">
+        Mejla mig
+      </a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .about-hero__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .about-hero__text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding-block: clamp(3rem, 2rem + 4vw, 5.5rem) var(--spacing-10);
+  }
+
+  .about-hero__title {
+    max-width: 14ch;
+    margin-top: var(--spacing-4);
+    font-size: var(--font-size-display);
+    line-height: 1.05;
+    text-wrap: balance;
+  }
+
+  .about-hero__lead {
+    margin-top: var(--spacing-5);
+    max-width: 46ch;
+    font-size: var(--font-size-lg);
+    line-height: var(--leading-normal);
+    color: var(--color-text-secondary);
+  }
+
+  .about-hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-3);
+    margin-top: var(--spacing-8);
+  }
+
+  /*
+   * The portrait sits on the band's bottom rule, and its cropped right
+   * edge runs into the frame rail. A paper panel behind the figure
+   * stops below the shoulders, so the head rises above it.
+   */
+  .about-hero__figure {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-end;
+    height: clamp(22rem, 16rem + 22vw, 36rem);
+    margin-inline-end: calc(-1 * var(--frame-padding));
+  }
+
+  .about-hero__figure::before {
+    content: "";
+    position: absolute;
+    inset: 38% 0 0 12%;
+    background: var(--color-fill);
+    box-shadow: var(--shadow-card);
+  }
+
+  .about-hero__figure :global(img) {
+    position: relative;
+    width: auto;
+    max-width: none;
+    height: 100%;
+  }
+
+  /* Pull quote: the line said at every new job */
+  .about-story > :global(blockquote) {
+    margin-block: var(--spacing-10);
+    padding: 0;
+    border: 0;
+    font-family: var(--font-heading);
+    font-size: var(--font-size-2xl);
+    font-weight: var(--font-weight-heading);
+    line-height: var(--leading-snug);
+    text-wrap: pretty;
+    color: var(--color-text);
+  }
+
+  .about-story > :global(blockquote)::before {
+    content: "”";
+    display: block;
+    height: 0.5em;
+    font-size: 2.5em;
+    line-height: 1;
+    color: var(--color-muted);
+  }
+
+  .about-next {
+    display: grid;
+    gap: var(--spacing-8);
+  }
+
+  .about-next__title {
+    margin-top: var(--spacing-4);
+    font-size: var(--font-size-3xl);
+    line-height: var(--leading-tight);
+  }
+
+  .about-next__lead {
+    margin-top: var(--spacing-4);
+    max-width: 46ch;
+    font-size: var(--font-size-lg);
+    line-height: var(--leading-normal);
+    color: var(--color-text-secondary);
+  }
+
+  .about-next__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-3);
+  }
+
+  @media (min-width: 720px) {
+    .about-next {
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: end;
+    }
+  }
+
+  @media (min-width: 960px) {
+    .about-hero__grid {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 0.85fr);
+      column-gap: clamp(2rem, 1rem + 3vw, 4rem);
+    }
+
+    .about-hero__text {
+      align-self: center;
+      padding-block: clamp(3rem, 2rem + 4vw, 5.5rem);
+    }
+  }
+</style>

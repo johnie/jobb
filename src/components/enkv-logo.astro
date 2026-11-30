@@ -1,0 +1,38 @@
+---
+import type { EnkvLogoVariant } from "../lib/enkv-logo";
+import type { HTMLAttributes } from "astro/types";
+
+import {
+  ENKV_BUTTERFLY,
+  ENKV_RULE,
+  ENKV_TAGLINE,
+  ENKV_VIEW_BOXES,
+  ENKV_WORDMARK,
+} from "../lib/enkv-logo";
+
+interface Props extends Omit<HTMLAttributes<"svg">, "viewBox"> {
+  variant?: EnkvLogoVariant;
+  label?: string;
+}
+
+const { variant = "full", label, ...rest } = Astro.props;
+---
+
+<svg
+  viewBox={ENKV_VIEW_BOXES[variant]}
+  fill="currentColor"
+  role={label ? "img" : undefined}
+  aria-label={label}
+  aria-hidden={label ? undefined : "true"}
+  focusable="false"
+  {...rest}
+>
+  <path d={ENKV_BUTTERFLY} />
+  {variant !== "mark" && <path d={ENKV_WORDMARK} />}
+  {variant === "full" && (
+    <>
+      <path d={ENKV_RULE} />
+      <path d={ENKV_TAGLINE} fill-rule="evenodd" />
+    </>
+  )}
+</svg>

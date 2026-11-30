@@ -48,7 +48,7 @@ export const GET: APIRoute = async ({ site, url }) => {
 
       const pubDate = published.toUTCString();
 
-      const postUrl = new URL(`/tjanster/${job.id}`, siteUrl).href;
+      const postUrl = new URL(`/jobb/${job.id}`, siteUrl).href;
       const title = escapeXml(job.data.title);
       const description = escapeXml(job.data.excerpt ?? "");
 

@@ -1,15 +1,14 @@
 ---
 import { getEmDashEntry } from "emdash";
-import { Image } from "emdash/ui";
 
-const ABOUT_SLUG = "om-mig";
+import { ABOUT_SLUG } from "../lib/about";
+import AboutPortrait from "./about-portrait.astro";
 
 interface Props {
   headingLevel?: 2 | 3;
-  priority?: boolean;
 }
 
-const { headingLevel = 2, priority = false } = Astro.props;
+const { headingLevel = 2 } = Astro.props;
 
 const { entry: page, cacheHint } = await getEmDashEntry("pages", ABOUT_SLUG);
 
@@ -22,15 +21,9 @@ const Heading = `h${headingLevel}` as const;
 
 {page && (
   <div class="about">
-    {page.data.featured_image && (
-      <div class="about__media" {...page.edit.featured_image}>
-        <Image
-          image={page.data.featured_image}
-          sizes="(min-width: 900px) 360px, 100vw"
-          priority={priority}
-        />
-      </div>
-    )}
+    <div class="about__media">
+      <AboutPortrait sizes="(min-width: 720px) 360px, 100vw" />
+    </div>
     <div class="about__body">
       <p class="eyebrow">Johnie Hjelm</p>
       <Heading class="about__title" {...page.edit.title}>
@@ -41,7 +34,7 @@ const Heading = `h${headingLevel}` as const;
           {page.data.excerpt}
         </p>
       )}
-      <a href={`/sidor/${page.id}`} class="arrow-link about__link">
+      <a href={`/${page.id}`} class="arrow-link about__link">
         Läs mer om mig
         <svg
           viewBox="0 0 24 24"
@@ -62,52 +55,71 @@ const Heading = `h${headingLevel}` as const;
 
 <style>
   .about {
+    position: relative;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    align-items: center;
-    gap: var(--spacing-6);
+    align-items: start;
     padding: var(--card-padding);
     border-radius: var(--radius-xl);
     background: var(--color-surface);
     box-shadow: var(--shadow-card);
+    transition: box-shadow var(--transition-base);
   }
 
+  .about:has(.about__link:hover) {
+    box-shadow: var(--shadow-card-hover);
+  }
+
+  .about:has(.about__link:focus-visible) {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 3px;
+  }
+
+  @supports selector(:has(*)) {
+    .about__link:focus-visible {
+      outline: none;
+    }
+  }
+
+  /* Head-and-shoulders crop of the cut-out portrait on a paper panel */
   .about__media {
     position: relative;
     overflow: hidden;
-    aspect-ratio: 4 / 3;
+    aspect-ratio: 1;
     border-radius: var(--radius-lg);
     background: var(--color-fill);
   }
 
-  .about__media::after {
-    content: "";
+  .about__media :global(img) {
     position: absolute;
     inset: 0;
-    border-radius: inherit;
-    outline: 1px solid var(--color-media-outline);
-    outline-offset: -1px;
-    pointer-events: none;
-  }
-
-  .about__media :global(img) {
     width: 100%;
     max-width: none;
     height: 100%;
-    max-height: none;
     object-fit: cover;
+    object-position: 50% 0;
   }
 
   .about__body {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
+    justify-content: center;
     gap: var(--spacing-3);
-    padding: var(--spacing-4) var(--spacing-4) var(--spacing-6);
+    padding: var(--spacing-4) var(--spacing-4);
   }
 
   .about__title {
     font-size: var(--font-size-2xl);
+    text-decoration-line: underline;
+    text-decoration-thickness: 1px;
+    text-decoration-color: transparent;
+    text-underline-offset: 0.18em;
+    transition: text-decoration-color var(--transition-fast);
+  }
+
+  .about:has(.about__link:hover) .about__title {
+    text-decoration-color: currentColor;
   }
 
   .about__text {
@@ -122,9 +134,22 @@ const Heading = `h${headingLevel}` as const;
     color: var(--color-text);
   }
 
+  /* The link covers the whole card, so the card is one click target */
+  .about__link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+
   @media (min-width: 720px) {
     .about {
-      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+      grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+      align-items: stretch;
+    }
+
+    .about__media {
+      aspect-ratio: auto;
+      min-height: 18rem;
     }
 
     .about__body {

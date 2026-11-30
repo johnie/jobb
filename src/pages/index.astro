@@ -5,7 +5,13 @@ import AboutCard from "../components/about-card.astro";
 import FaqList from "../components/faq-list.astro";
 import JobCard from "../components/job-card.astro";
 import Base from "../layouts/base.astro";
-import { DEFAULT_APPLY_EMAIL, getJobState, isCurrentJob } from "../lib/jobs";
+import { ABOUT_SLUG } from "../lib/about";
+import {
+  DEFAULT_APPLY_EMAIL,
+  getJobState,
+  isCurrentJob,
+  SPONTANEOUS_SLUG,
+} from "../lib/jobs";
 import { resolveBlogSiteIdentity } from "../utils/site-identity";
 
 const [{ entries: jobs, cacheHint }, settings] = await Promise.all([
@@ -24,26 +30,72 @@ const { siteTitle, siteTagline } = resolveBlogSiteIdentity(settings);
 
 const currentJobs = jobs.filter((job) => isCurrentJob(getJobState(job.data)));
 
+const openings = currentJobs.filter((job) => job.id !== SPONTANEOUS_SLUG);
+
+const spontaneous = currentJobs.find((job) => job.id === SPONTANEOUS_SLUG);
+
+const spontaneousHref = spontaneous
+  ? `/jobb/${spontaneous.id}`
+  : `mailto:${DEFAULT_APPLY_EMAIL}?subject=${encodeURIComponent("Spontanansökan")}`;
+
 const previousJobs = jobs.filter((job) => !isCurrentJob(getJobState(job.data)));
+
+const openCount = openings.filter(
+  (job) => getJobState(job.data) === "open"
+).length;
+
+let openLabel = `${openCount} lediga tjänster`;
+
+if (openCount === 0) {
+  openLabel = "Inga lediga tjänster just nu";
+} else if (openCount === 1) {
+  openLabel = "1 ledig tjänst";
+}
+
+const heroAction =
+  openings.length > 0
+    ? { href: "#lediga-tjanster", label: "Se lediga tjänster" }
+    : {
+        href: spontaneousHref,
+        label: spontaneous
+          ? "Skicka spontanansökan"
+          : `Mejla ${DEFAULT_APPLY_EMAIL}`,
+      };
+
+const facts = [
+  { term: "Arbetsgivare", detail: "ENKV assistans, med kollektivavtal" },
+  { term: "Erfarenhet", detail: "Inget krav, du får introduktion" },
+  { term: "Ålder", detail: "Minst 18 år" },
+  { term: "Svar", detail: "Oftast inom 1–2 veckor" },
+];
 ---
 
 <Base title={siteTitle} description={siteTagline}>
   <header class="band intro">
-    <div class="frame">
-      <p class="eyebrow">Personlig assistans · Sigtuna/Stockholm</p>
-      <h1 class="intro__title">{siteTitle}</h1>
-      <p class="intro__subtitle">{siteTagline}</p>
+    <div class="frame hero">
+      <div class="hero__text">
+        <p class="eyebrow">Johnie Hjelm · {openLabel}</p>
+        <h1 class="intro__title">Bli min personliga assistent</h1>
+        <p class="intro__lead hero__lead">
+          Jag heter Johnie, är 34 år och jobbar som Head of Engineering på Omni.
+          Jag har SMA typ 2 och sitter i elrullstol. Som min assistent hjälper
+          du mig med det fysiska i vardagen, hemma i Sigtuna, på kontoret i
+          Stockholm och på resor.
+        </p>
+        <div class="hero__actions">
+          <a href={heroAction.href} class="btn">
+            {heroAction.label}
+          </a>
+          <a href={`/${ABOUT_SLUG}`} class="btn btn--ghost">
+            Mer om mig
+          </a>
+        </div>
+      </div>
     </div>
   </header>
 
-  <section class="band section" aria-label="Om mig">
-    <div class="frame">
-      <AboutCard headingLevel={2} priority />
-    </div>
-  </section>
-
   <section
-    class="band section"
+    class="band section openings"
     id="lediga-tjanster"
     aria-labelledby="current-jobs"
   >
@@ -53,25 +105,53 @@ const previousJobs = jobs.filter((job) => !isCurrentJob(getJobState(job.data)));
           Lediga tjänster
         </h2>
       </div>
-      {currentJobs.length > 0 ? (
-        <div class="job-list">
-          {currentJobs.map((job) => (
-            <JobCard job={job} variant="feature" />
-          ))}
-        </div>
+      {openings.length > 0 ? (
+        <>
+          <div class="job-list">
+            {openings.map((job) => (
+              <JobCard job={job} variant="feature" />
+            ))}
+          </div>
+          {spontaneous && (
+            <a href={spontaneousHref} class="spontaneous">
+              <span class="spontaneous__text">
+                <span class="eyebrow">Spontanansökan</span>
+                {spontaneous.data.excerpt && (
+                  <span class="spontaneous__lead">
+                    {spontaneous.data.excerpt}
+                  </span>
+                )}
+              </span>
+              <span class="arrow-link spontaneous__cta">
+                Skicka en ansökan
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.75"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M5 12h14" />
+                  <path d="m12 5 7 7-7 7" />
+                </svg>
+              </span>
+            </a>
+          )}
+        </>
       ) : (
         <div class="empty-state">
           <p class="empty-state__title">Inga lediga tjänster just nu</p>
           <p class="empty-state__text">
-            Du är välkommen att skicka en spontanansökan med CV och ett
-            personligt brev.
+            Du är välkommen att skicka en spontanansökan med ditt CV och några
+            rader om vem du är.
           </p>
           <div class="empty-state__actions">
-            <a
-              href={`mailto:${DEFAULT_APPLY_EMAIL}?subject=${encodeURIComponent("Spontanansökan")}`}
-              class="btn"
-            >
-              Mejla {DEFAULT_APPLY_EMAIL}
+            <a href={spontaneousHref} class="btn">
+              {spontaneous
+                ? "Skicka spontanansökan"
+                : `Mejla ${DEFAULT_APPLY_EMAIL}`}
             </a>
           </div>
         </div>
@@ -103,12 +183,102 @@ const previousJobs = jobs.filter((job) => !isCurrentJob(getJobState(job.data)));
       </div>
     </section>
   )}
+
+  <section class="band section" aria-label="Om mig">
+    <div class="frame">
+      <AboutCard headingLevel={2} />
+    </div>
+  </section>
 </Base>
 
 <style>
+  .openings {
+    padding-block: var(--frame-padding);
+  }
+
+  .hero {
+    display: grid;
+    gap: var(--spacing-10);
+  }
+
+  .hero__lead {
+    max-width: 52ch;
+  }
+
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-3);
+    margin-top: var(--spacing-8);
+  }
+
+  .hero__facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+    column-gap: var(--spacing-6);
+    align-content: end;
+  }
+
+  @media (min-width: 960px) {
+    .hero {
+      grid-template-columns: minmax(0, 1fr) 16rem;
+      column-gap: clamp(2rem, 1rem + 3vw, 4rem);
+    }
+
+    .hero__facts {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
   .job-list {
     display: grid;
     gap: var(--spacing-6);
+  }
+
+  .spontaneous {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-3) var(--spacing-6);
+    margin-top: var(--spacing-4);
+    padding: var(--spacing-4) var(--spacing-5);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-card);
+    color: inherit;
+    text-decoration: none;
+    transition: box-shadow var(--transition-base);
+  }
+
+  .spontaneous:hover {
+    box-shadow: var(--shadow-card-hover);
+  }
+
+  .spontaneous:focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 3px;
+  }
+
+  .spontaneous__text {
+    display: flex;
+    flex: 1 1 20rem;
+    flex-direction: column;
+    gap: var(--spacing-1);
+    min-width: 0;
+  }
+
+  .spontaneous__lead {
+    font-size: var(--font-size-sm);
+    line-height: var(--leading-normal);
+    color: var(--color-text-secondary);
+  }
+
+  .spontaneous:hover .spontaneous__cta {
+    color: var(--color-text);
+  }
+
+  .spontaneous:hover .spontaneous__cta svg {
+    translate: 2px 0;
   }
 
   .previous__list {

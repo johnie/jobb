@@ -52,39 +52,41 @@ const accept = [
       />
     </div>
 
-    <div class="field">
-      <label class="field__label" for={`${id}-epost`}>
-        E-post
-      </label>
-      <input
-        class="field__input"
-        id={`${id}-epost`}
-        name="epost"
-        type="email"
-        autocomplete="email"
-        maxlength={MAX_EMAIL_LENGTH}
-        required
-      />
-    </div>
+    <div class="field-row">
+      <div class="field">
+        <label class="field__label" for={`${id}-epost`}>
+          E-post
+        </label>
+        <input
+          class="field__input"
+          id={`${id}-epost`}
+          name="epost"
+          type="email"
+          autocomplete="email"
+          maxlength={MAX_EMAIL_LENGTH}
+          required
+        />
+      </div>
 
-    <div class="field">
-      <label class="field__label" for={`${id}-telefon`}>
-        Telefon
-      </label>
-      <input
-        class="field__input"
-        id={`${id}-telefon`}
-        name="telefon"
-        type="tel"
-        autocomplete="tel"
-        maxlength={MAX_PHONE_LENGTH}
-        required
-      />
+      <div class="field">
+        <label class="field__label" for={`${id}-telefon`}>
+          Telefon
+        </label>
+        <input
+          class="field__input"
+          id={`${id}-telefon`}
+          name="telefon"
+          type="tel"
+          autocomplete="tel"
+          maxlength={MAX_PHONE_LENGTH}
+          required
+        />
+      </div>
     </div>
 
     <div class="field">
       <label class="field__label" for={`${id}-filer`}>
-        CV och personligt brev
+        CV och ett kort brev
       </label>
       <input
         class="field__input field__input--file"
@@ -105,7 +107,7 @@ const accept = [
       <input type="checkbox" name="samtycke" required />
       <span>
         Jag har läst{" "}
-        <a href="/sidor/integritetspolicy" target="_blank" rel="noopener">
+        <a href="/integritetspolicy" target="_blank" rel="noopener">
           hur mina uppgifter hanteras
         </a>
       </span>
@@ -121,7 +123,7 @@ const accept = [
 
     <p class="application__error" role="alert" data-error></p>
 
-    <div>
+    <div class="application__actions">
       <button
         class="btn"
         type="submit"
@@ -130,6 +132,7 @@ const accept = [
       >
         Skicka ansökan
       </button>
+      <slot />
     </div>
   </form>
 
@@ -295,14 +298,11 @@ const accept = [
 </script>
 
 <style>
+  /* Unframed: the page around it draws the card */
   .application__form,
   .application__success {
     display: grid;
     gap: var(--spacing-5);
-    padding: var(--spacing-6);
-    border-radius: var(--radius-xl);
-    background: var(--color-surface);
-    box-shadow: var(--shadow-card);
   }
 
   .application__form[hidden],
@@ -310,9 +310,24 @@ const accept = [
     display: none;
   }
 
+  .field-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+    gap: var(--spacing-5) var(--spacing-4);
+  }
+
   .field {
     display: grid;
+    align-content: start;
     gap: var(--spacing-2);
+  }
+
+  .application__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-3) var(--spacing-4);
   }
 
   .field__label {
@@ -402,6 +417,7 @@ const accept = [
   }
 
   .application__success-text {
+    font-family: var(--font-heading);
     font-size: var(--font-size-lg);
     font-weight: var(--font-weight-heading);
   }

@@ -14,6 +14,13 @@ export const JOB_STATUS = {
 export const DEFAULT_APPLY_EMAIL = "jobb@johnie.se";
 
 /**
+ * Slug of the standing spontaneous application. It stays open with no
+ * deadline, shows as a small box under the openings on the start page, and
+ * gets no JobPosting JSON-LD: Google only allows that markup for actual openings.
+ */
+export const SPONTANEOUS_SLUG = "spontanansokan";
+
+/**
  * EmDash returns custom `datetime` fields as ISO strings, not Dates.
  * Empty or unparseable values become undefined.
  */

@@ -9,12 +9,15 @@ import { Image, PortableText, WidgetArea } from "emdash/ui";
 
 import AboutCard from "../../components/about-card.astro";
 import ApplicationForm from "../../components/application-form.astro";
+import EnkvLogo from "../../components/enkv-logo.astro";
 import FaqList from "../../components/faq-list.astro";
 import JobStatus from "../../components/job-status.astro";
 import Base from "../../layouts/base.astro";
 import { isApplicationFormConfigured } from "../../lib/ansokningar/config";
 import {
+  getDeadlineCountdown,
   getDeadlineNote,
+  getDeadlineProgress,
   getJobFacts,
   mailtoHref,
 } from "../../lib/job-display";
@@ -28,6 +31,7 @@ import {
   getJobState,
   JOB_STATE_LABEL,
   parseFieldDate,
+  SPONTANEOUS_SLUG,
 } from "../../lib/jobs";
 import { formatDate } from "../../utils/locale";
 import { resolveBlogSiteIdentity } from "../../utils/site-identity";
@@ -51,7 +55,7 @@ if (Astro.cache?.enabled) {
 }
 
 const { origin } = Astro.url;
-const path = `/tjanster/${job.id}`;
+const path = `/jobb/${job.id}`;
 const ogImageUrl = `${origin}/og/${job.id}.png`;
 
 const { siteTitle } = resolveBlogSiteIdentity(await getSiteSettings());
@@ -71,6 +75,14 @@ const deadlineNote = getDeadlineNote(state, data.deadline);
 
 const deadline = parseFieldDate(data.deadline);
 const datePosted = parseFieldDate(data.date_posted) ?? data.publishedAt ?? null;
+
+const countdown =
+  state === "open" ? getDeadlineCountdown(state, deadline) : null;
+
+const progress =
+  state === "open" && deadline && datePosted
+    ? getDeadlineProgress(datePosted, deadline)
+    : null;
 
 const showForm =
   state === "open" &&
@@ -97,7 +109,7 @@ const jsonLd = [
     { name: "Lediga tjänster", url: `${origin}/` },
     { name: data.title, url: `${origin}${path}` },
   ]),
-  ...(state === "open"
+  ...(state === "open" && job.id !== SPONTANEOUS_SLUG
     ? [
         buildJobPosting({
           title: data.title,
@@ -143,6 +155,7 @@ const factRows = [
   robots={seo.robots}
   modifiedTime={data.updatedAt.toISOString()}
   content={{ collection: "tjanster", id: data.id, slug }}
+  crumbs={[{ label: data.title, href: path }]}
 >
   {jsonLd.map((schema) => (
     <script type="application/ld+json" set:html={serializeJsonLd(schema)} />
@@ -222,6 +235,18 @@ const factRows = [
                 <dd>{row.value}</dd>
               </div>
             ))}
+            <div class="job-fact">
+              <dt class="eyebrow">Arbetsgivare</dt>
+              <dd>
+                <a href="https://enkv.se" class="job-employer">
+                  <EnkvLogo
+                    variant="wordmark"
+                    class="job-employer__logo"
+                    label="ENKV assistans"
+                  />
+                </a>
+              </dd>
+            </div>
           </dl>
         </div>
 
@@ -233,49 +258,79 @@ const factRows = [
           <section class="apply" id="ansok" aria-labelledby="apply-title">
             {state === "open" && (
               <>
-                <h2 id="apply-title" class="apply__title">
-                  Så ansöker du
-                </h2>
-                <p class="apply__text">
-                  Skicka ditt CV och ett personligt brev där du berättar vem du
-                  är och varför du är intresserad. Urvalet sker löpande och
-                  tjänsten kan tillsättas före sista ansökningsdagen, så vänta
-                  inte.
-                </p>
-                {deadline && (
-                  <p class="apply__deadline">
-                    Sista ansökningsdag:{" "}
-                    <strong>{formatDate(deadline, "long")}</strong>
+                <div class="apply__head">
+                  <h2 id="apply-title" class="apply__title">
+                    Så ansöker du
+                  </h2>
+                  <p class="apply__text">
+                    Skicka ditt CV och några rader om vem du är och varför
+                    jobbet lockar. Ett långt personligt brev behövs inte.
                   </p>
-                )}
-                {showForm ? (
-                  <>
-                    <ApplicationForm slug={job.id} title={data.title} />
-                    <p class="apply__alt">
-                      Hellre mejl? Skicka din ansökan till{" "}
-                      <a href={applyHref}>{email}</a>.
-                    </p>
-                  </>
-                ) : (
-                  <div class="apply__actions">
-                    <a href={applyHref} class="btn">
-                      Mejla din ansökan
-                    </a>
-                    <span class="apply__email">{email}</span>
-                  </div>
-                )}
+                </div>
+                <div class="apply__timing">
+                  <dl class="apply__terms">
+                    {deadline && (
+                      <div class="apply__term">
+                        <dt class="eyebrow">Sista ansökningsdag</dt>
+                        <dd class="apply__term-value">
+                          {formatDate(deadline, "long")}
+                        </dd>
+                        {countdown && (
+                          <dd class="apply__term-detail">{countdown}</dd>
+                        )}
+                      </div>
+                    )}
+                    <div class="apply__term">
+                      <dt class="eyebrow">Urval</dt>
+                      <dd class="apply__term-value">Löpande</dd>
+                      {deadline && (
+                        <dd class="apply__term-detail">
+                          Tjänsten kan tillsättas före dess, så vänta inte
+                        </dd>
+                      )}
+                    </div>
+                  </dl>
+                  {deadline && datePosted && progress !== null && (
+                    <div class="apply__period" aria-hidden="true">
+                      <span>{formatDate(datePosted, "short")}</span>
+                      <span
+                        class="apply__track"
+                        style={`--elapsed: ${progress}`}
+                      />
+                      <span>{formatDate(deadline, "short")}</span>
+                    </div>
+                  )}
+                </div>
+                <div class="apply__body">
+                  {showForm ? (
+                    <ApplicationForm slug={job.id} title={data.title}>
+                      <p class="apply__alt">
+                        Hellre mejl? Skicka till <a href={applyHref}>{email}</a>
+                      </p>
+                    </ApplicationForm>
+                  ) : (
+                    <div class="apply__actions">
+                      <a href={applyHref} class="btn">
+                        Mejla din ansökan
+                      </a>
+                      <span class="apply__email">{email}</span>
+                    </div>
+                  )}
+                </div>
               </>
             )}
             {state === "expired" && (
               <>
-                <h2 id="apply-title" class="apply__title">
-                  Sista ansökningsdagen har passerat
-                </h2>
-                <p class="apply__text">
-                  Tjänsten är inte tillsatt än, och spontanansökningar är
-                  välkomna. Mejla ditt CV och ett personligt brev.
-                </p>
-                <div class="apply__actions">
+                <div class="apply__head">
+                  <h2 id="apply-title" class="apply__title">
+                    Sista ansökningsdagen har passerat
+                  </h2>
+                  <p class="apply__text">
+                    Tjänsten är inte tillsatt än, och spontanansökningar är
+                    välkomna. Mejla ditt CV och några rader om vem du är.
+                  </p>
+                </div>
+                <div class="apply__body apply__actions">
                   <a href={spontaneousHref} class="btn">
                     Skicka spontanansökan
                   </a>
@@ -285,14 +340,16 @@ const factRows = [
             )}
             {state === "paused" && (
               <>
-                <h2 id="apply-title" class="apply__title">
-                  Ansökningarna är pausade
-                </h2>
-                <p class="apply__text">
-                  Jag tar inte emot ansökningar till den här tjänsten just nu.
-                  Har du frågor går det bra att mejla.
-                </p>
-                <div class="apply__actions">
+                <div class="apply__head">
+                  <h2 id="apply-title" class="apply__title">
+                    Ansökningarna är pausade
+                  </h2>
+                  <p class="apply__text">
+                    Jag tar inte emot ansökningar till den här tjänsten just nu.
+                    Har du frågor går det bra att mejla.
+                  </p>
+                </div>
+                <div class="apply__body apply__actions">
                   <a href={questionHref} class="btn btn--ghost">
                     Ställ en fråga
                   </a>
@@ -301,7 +358,7 @@ const factRows = [
               </>
             )}
             {state === "closed" && (
-              <>
+              <div class="apply__head">
                 <h2 id="apply-title" class="apply__title">
                   Tjänsten är tillsatt
                 </h2>
@@ -310,7 +367,7 @@ const factRows = [
                   <a href="/#lediga-tjanster">lediga tjänster</a> för aktuella
                   annonser.
                 </p>
-              </>
+              </div>
             )}
           </section>
         </div>
@@ -557,13 +614,48 @@ const factRows = [
     font-variant-numeric: tabular-nums;
   }
 
-  /* Apply section, closing the article */
+  .job-employer {
+    display: inline-block;
+    color: var(--color-text);
+    transition: opacity var(--transition-fast);
+  }
+
+  .job-employer:hover {
+    opacity: 0.7;
+  }
+
+  .job-employer:focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 3px;
+  }
+
+  .job-employer__logo {
+    display: block;
+    width: 6.5rem;
+    height: auto;
+  }
+
+  /*
+   * Apply section, closing the article: one card ruled into head, timing
+   * and body, like the posting cards on the start page. Under the deadline,
+   * a track runs from the publishing date to the deadline, inked up to
+   * today.
+   */
   .apply {
+    --apply-pad: clamp(1.25rem, 0.75rem + 2vw, 2rem);
+
     margin-block-start: var(--spacing-16);
-    padding: clamp(1.25rem, 0.75rem + 2vw, 2rem);
-    border-radius: var(--radius-xl);
     background: var(--color-surface);
     box-shadow: var(--shadow-card);
+  }
+
+  .apply__head,
+  .apply__body {
+    padding: var(--apply-pad);
+  }
+
+  .apply__body {
+    border-block-start: 1px solid var(--color-border);
   }
 
   .apply__title {
@@ -576,9 +668,79 @@ const factRows = [
     color: var(--color-text-secondary);
   }
 
-  .apply__deadline {
-    margin-block-start: var(--spacing-3);
-    font-size: var(--font-size-sm);
+  /* Same ruled fields as the start page cards; see job-card.astro */
+  .apply__terms {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    overflow: hidden;
+  }
+
+  .apply__term {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-1);
+    margin-inline-start: -1px;
+    padding: var(--spacing-4) var(--apply-pad);
+    border-block-start: 1px solid var(--color-border);
+    border-inline-start: 1px solid var(--color-border);
+  }
+
+  .apply__term-value {
+    font-family: var(--font-heading);
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-heading);
+    line-height: var(--leading-tight);
+    color: var(--color-text);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .apply__term-detail {
+    font-size: var(--font-size-xs);
+    color: var(--color-muted);
+  }
+
+  .apply__period {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-3);
+    padding: var(--spacing-3) var(--apply-pad);
+    border-block-start: 1px solid var(--color-border);
+    font-family: var(--font-mono);
+    font-size: var(--font-size-label);
+    letter-spacing: var(--tracking-wider);
+    text-transform: uppercase;
+    color: var(--color-muted);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .apply__track {
+    position: relative;
+    flex: 1;
+    height: 1px;
+    background: var(--color-border-strong);
+  }
+
+  /* Elapsed share of the period, then a tick for today */
+  .apply__track::before,
+  .apply__track::after {
+    content: "";
+    position: absolute;
+    background: var(--color-text);
+  }
+
+  .apply__track::before {
+    inset-block-start: -1px;
+    inset-inline-start: 0;
+    width: calc(var(--elapsed) * 100%);
+    height: 3px;
+  }
+
+  .apply__track::after {
+    inset-block-start: -4px;
+    inset-inline-start: calc(var(--elapsed) * 100%);
+    width: 1px;
+    height: 9px;
   }
 
   .apply__actions {
@@ -586,7 +748,6 @@ const factRows = [
     flex-wrap: wrap;
     align-items: center;
     gap: var(--spacing-3) var(--spacing-4);
-    margin-block-start: var(--spacing-6);
   }
 
   .apply__email {
@@ -595,13 +756,8 @@ const factRows = [
   }
 
   .apply__alt {
-    margin-block-start: var(--spacing-6);
     font-size: var(--font-size-sm);
     color: var(--color-text-secondary);
-  }
-
-  .apply > :global(form) {
-    margin-block-start: var(--spacing-8);
   }
 
   /* Right rail: apply summary and table of contents */

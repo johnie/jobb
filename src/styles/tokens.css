@@ -18,7 +18,7 @@
 
 @layer base {
   :root {
-    color-scheme: light dark;
+    color-scheme: light; /* light first; the footer switcher opts into dark or system */
 
     /* Colors */
     --color-bg: light-dark(#fafafa, #0a0a0a); /* page canvas */

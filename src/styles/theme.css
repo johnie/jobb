@@ -11,24 +11,91 @@
   changes light and dark mode at once; use light-dark(<light>, <dark>)
   to set different values per mode.
 
-  Set the three brand tokens together, as in the example below:
-  --color-on-brand defaults to near-black in dark mode.
+  Set the three brand tokens together: --color-on-brand has to read on
+  --color-brand in both modes.
 
   Webfonts are loaded in astro.config.mjs (--font-body, --font-mono).
   Swap the loaded font there; use overrides here for system fonts or a
   separate heading face.
-
-  Example:
-
-  :root {
-    --color-brand: light-dark(#0f766e, #2dd4bf);
-    --color-brand-hover: light-dark(#115e59, #5eead4);
-    --color-on-brand: light-dark(#ffffff, #0a0a0a);
-    --font-heading: "Iowan Old Style", Georgia, serif;
-    --radius-lg: 18px;
-    --radius-xl: 24px;
-  }
 */
 
+/*
+  Paper and ink: a warm paper canvas, near-black ink and tan hairlines.
+  Type is the Geist family: Geist Serif for headings and titles, Geist
+  Sans for text and controls, Geist Mono for labels. Geist Serif ships
+  in one weight (Regular), so headings stay at 400 and get their
+  hierarchy from size. Light is the default scheme; the dark values are
+  the same paper at night.
+*/
 :root {
+  --color-bg: light-dark(#f3efe6, #171613);
+  --color-surface: light-dark(#faf8f3, #1e1d19);
+  --color-fill: light-dark(#ebe6da, #26241f);
+  --color-fill-strong: light-dark(#e1dbcc, #2f2d27);
+  --color-text: light-dark(#22201b, #ebe6da);
+  --color-text-secondary: light-dark(#4a463d, #bab3a3);
+  --color-muted: light-dark(#686253, #958e7e);
+  --color-border: light-dark(#d8d2c0, #2e2b25);
+  --color-border-subtle: light-dark(#e6e0d2, #24221d);
+  --color-border-strong: light-dark(#bfb7a2, #48443b);
+  --color-ring: light-dark(rgb(70 55 25 / 0.12), rgb(255 245 220 / 0.08));
+  --color-media-outline: light-dark(
+    rgb(70 55 25 / 0.12),
+    rgb(255 245 220 / 0.1)
+  );
+  --color-shadow: light-dark(rgb(70 55 25 / 0.05), rgb(0 0 0 / 0.35));
+  --color-shadow-strong: light-dark(rgb(70 55 25 / 0.1), rgb(0 0 0 / 0.55));
+  --color-brand: light-dark(#22201b, #ebe6da);
+  --color-brand-hover: light-dark(#45423a, #d3ccbc);
+  --color-on-brand: light-dark(#faf8f3, #171613);
+
+  --font-heading: var(--font-serif);
+  --font-weight-heading: 400;
+  --font-weight-display: 400;
+
+  --tracking-tight: -0.015em;
+  --tracking-snug: -0.005em;
+
+  --nav-height: 56px;
+
+  /* A tighter frame and a shorter reading measure (~70 characters) */
+  --wide-width: 1080px;
+  --content-width: 640px;
+
+  /* No border radius anywhere: cards, buttons, chips and inputs are square */
+  --radius-sm: 0;
+  --radius: 0;
+  --radius-lg: 0;
+  --radius-xl: 0;
+  --radius-full: 0;
+  --card-padding: 0;
+
+  /* No shadows: surfaces are drawn with a 1px border that darkens on hover */
+  --shadow-sm: 0 0 #0000;
+  --shadow-card: 0 0 0 1px var(--color-border);
+  --shadow-card-hover: 0 0 0 1px var(--color-border-strong);
+  --shadow-lg: 0 0 0 1px var(--color-border);
+}
+
+/* Mirrors the light values above for browsers without light-dark() */
+@supports not (color: light-dark(#000, #fff)) {
+  :root {
+    --color-bg: #f3efe6;
+    --color-surface: #faf8f3;
+    --color-fill: #ebe6da;
+    --color-fill-strong: #e1dbcc;
+    --color-text: #22201b;
+    --color-text-secondary: #4a463d;
+    --color-muted: #686253;
+    --color-border: #d8d2c0;
+    --color-border-subtle: #e6e0d2;
+    --color-border-strong: #bfb7a2;
+    --color-ring: rgb(70 55 25 / 0.12);
+    --color-media-outline: rgb(70 55 25 / 0.12);
+    --color-shadow: rgb(70 55 25 / 0.05);
+    --color-shadow-strong: rgb(70 55 25 / 0.1);
+    --color-brand: #22201b;
+    --color-brand-hover: #45423a;
+    --color-on-brand: #faf8f3;
+  }
 }

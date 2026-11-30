@@ -34,3 +34,18 @@ export const formatDate = (date: Date, month: "long" | "short") =>
     day: "numeric",
     timeZone: TIME_ZONE,
   });
+
+const DAY_KEY = new Intl.DateTimeFormat("en-CA", {
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  timeZone: TIME_ZONE,
+});
+
+const DAY_MS = 86_400_000;
+
+/** Whole calendar days from `from` to `to`, counted in Stockholm time. */
+export const calendarDaysBetween = (from: Date, to: Date) =>
+  Math.round(
+    (Date.parse(DAY_KEY.format(to)) - Date.parse(DAY_KEY.format(from))) / DAY_MS
+  );

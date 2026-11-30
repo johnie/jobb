@@ -1,0 +1,28 @@
+---
+import { Image } from "astro:assets";
+
+import portrait from "../assets/johnie-portrait.png";
+
+interface Props {
+  sizes: string;
+  priority?: boolean;
+}
+
+const { sizes, priority = false } = Astro.props;
+---
+
+<Image
+  src={portrait}
+  alt="Johnie Hjelm i sin rullstol, svartvitt porträtt"
+  sizes={sizes}
+  widths={[320, 480, 640, portrait.width]}
+  priority={priority}
+  class="johnie-portrait"
+/>
+
+<style>
+  /* Warms the black-and-white portrait to the paper palette */
+  :global(img.johnie-portrait) {
+    filter: sepia(0.2);
+  }
+</style>
