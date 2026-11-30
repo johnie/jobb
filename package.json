@@ -8,6 +8,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "deploy": "astro build && wrangler deploy",
+    "deploy:preview": "CLOUDFLARE_ENV=preview astro build && wrangler deploy",
     "typecheck": "astro check",
     "check": "ultracite check",
     "fix": "ultracite fix",

@@ -4,21 +4,37 @@
   "main": "./src/worker.ts",
   "compatibility_date": "2026-02-24",
   "compatibility_flags": ["nodejs_compat"],
+  // Production answers on jobb.johnie.se only. EmDash records the origin the
+  // setup wizard runs on, so a second public origin must not exist.
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "jobb.johnie.se", "custom_domain": true }],
+  "observability": { "enabled": true },
+  "upload_source_maps": true,
+  // Secrets (wrangler secret put): EMDASH_ENCRYPTION_KEY, TURNSTILE_SECRET_KEY
+  "vars": {
+    // Public Turnstile key for the jobb.johnie.se widget
+    "TURNSTILE_SITE_KEY": "0x4AAAAAAGZfMRx0sCVpO94D",
+  },
+  // Content and applicant data stay in the EU jurisdiction
   "d1_databases": [
     {
       "binding": "DB",
       "database_name": "jobb-db",
+      "database_id": "f5dbae44-34ea-41a3-9233-8fbbaec99179",
     },
   ],
   "r2_buckets": [
     {
       "binding": "MEDIA",
       "bucket_name": "jobb-media",
+      "jurisdiction": "eu",
     },
     // Private bucket for job applications (CVs). Never public.
     {
       "binding": "APPLICATIONS",
       "bucket_name": "jobb-ansokningar",
+      "jurisdiction": "eu",
     },
   ],
   // Notification mail for new applications
@@ -40,10 +56,59 @@
   "exports": {
     "EmDashRoom": { "type": "durable-object", "storage": "sqlite" },
   },
-  // Sandboxed plugins require Worker Loader, available on Workers paid plans.
-  "worker_loaders": [{ "binding": "LOADER" }],
-  // General maintenance cron trigger
+  // Scheduled publishing, plugin crons (application cleanup) and maintenance
   "triggers": {
     "crons": ["* * * * *"],
+  },
+  "env": {
+    // Separate Worker (jobb-preview) with its own database and buckets.
+    // Build with CLOUDFLARE_ENV=preview: `pnpm run deploy:preview`.
+    "preview": {
+      "workers_dev": true,
+      "preview_urls": false,
+      "routes": [],
+      "vars": {
+        // Public Turnstile key for the jobb-preview.crip.workers.dev widget
+        "TURNSTILE_SITE_KEY": "0x4AAAAAAGZfMjOP6lBQnWQH",
+      },
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "jobb-db-preview",
+          "database_id": "18d1c9af-3c22-4703-a4b9-27866304a140",
+        },
+      ],
+      "r2_buckets": [
+        {
+          "binding": "MEDIA",
+          "bucket_name": "jobb-media-preview",
+          "jurisdiction": "eu",
+        },
+        {
+          "binding": "APPLICATIONS",
+          "bucket_name": "jobb-ansokningar-preview",
+          "jurisdiction": "eu",
+        },
+      ],
+      "send_email": [
+        {
+          "name": "APPLICATION_EMAIL",
+          "destination_address": "jobb@johnie.se",
+        },
+      ],
+      "ratelimits": [
+        {
+          "name": "APPLY_RATE_LIMITER",
+          "namespace_id": "1002",
+          "simple": { "limit": 5, "period": 60 },
+        },
+      ],
+      "durable_objects": {
+        "bindings": [{ "name": "EMDASH_ROOMS", "class_name": "EmDashRoom" }],
+      },
+      "exports": {
+        "EmDashRoom": { "type": "durable-object", "storage": "sqlite" },
+      },
+    },
   },
 }
